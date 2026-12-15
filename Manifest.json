@@ -1,0 +1,12 @@
+
+{
+  "name": "DeskPilot AI",
+  "short_name": "DeskPilot",
+  "description": "Plataforma de productividad y administración empresarial",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#2563eb",
+  "icons": []
+}

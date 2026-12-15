@@ -1,0 +1,2280 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeskPilot AI</title>
+<style>
+:root{--blue:#2563eb;--dark:#172033;--bg:#f3f5f9;--white:#fff;--muted:#64748b;--border:#e2e8f0;--green:#16a34a;--red:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--dark)}
+header{background:#111c32;color:white;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{margin:0;font-size:22px}
+header small{color:#b8c5dc}
+nav{display:flex;gap:7px;padding:12px;background:white;overflow-x:auto;border-bottom:1px solid var(--border)}
+.nav{border:0;background:#f1f5f9;color:#334155;padding:11px 15px;border-radius:9px;white-space:nowrap;cursor:pointer;font-weight:bold}
+.nav.active{background:var(--blue);color:white}
+main{padding:20px;max-width:1300px;margin:auto}
+.screen{display:none}.screen.visible{display:block}
+.subnav{display:flex;gap:7px;overflow-x:auto;margin:15px 0;padding-bottom:8px}
+.subnav button{padding:10px 13px;border:1px solid var(--border);background:white;border-radius:8px;white-space:nowrap;cursor:pointer}
+.subnav button.active{background:#dbeafe;color:#1d4ed8;border-color:#93c5fd}
+.subscreen{display:none}.subscreen.visible{display:block}
+h2{margin-top:0}
+h3{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px;margin-bottom:18px}
+.panel,.stat{background:white;padding:18px;border:1px solid var(--border);border-radius:13px;margin-bottom:15px}
+.stat strong{display:block;font-size:25px;margin-top:9px}
+.stat span{color:var(--muted);font-size:13px}
+input,select,textarea{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white}
+textarea{min-height:90px;resize:vertical}
+label{font-size:13px;font-weight:bold;color:#475569}
+button{font:inherit}
+.btn{border:0;background:var(--blue);color:white;padding:10px 15px;border-radius:8px;cursor:pointer;margin:3px}
+.btn.secondary{background:#e2e8f0;color:#334155}
+.btn.danger{background:var(--red)}
+.btn.green{background:var(--green)}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--border);font-size:14px}
+th{background:#f8fafc}
+.table-wrap{overflow-x:auto}
+.muted{color:var(--muted)}
+.empty{padding:20px;text-align:center;color:var(--muted)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#dbeafe;color:#1d4ed8;font-size:12px}
+.notification-item{padding:14px;border:1px solid var(--border);border-radius:10px;margin:9px 0;background:white}
+.kiosk-product{background:white;border:1px solid var(--border);border-radius:12px;padding:12px}
+.kiosk-product img{width:100%;height:135px;object-fit:cover;border-radius:9px;background:#f1f5f9}
+.kiosk-product .placeholder{height:135px;border-radius:9px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:42px}
+.kiosk-order{border:1px solid var(--border);border-radius:10px;padding:13px;margin:10px 0;background:white}
+.notification-item.unread{border-left:4px solid var(--blue);background:#eff6ff}
+.notification-item p{margin:6px 0}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+.badge{background:#ef4444;color:white;border-radius:20px;padding:2px 7px;font-size:11px}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+.guide-list details{border:1px solid var(--border);border-radius:10px;background:#fff;margin:10px 0;padding:14px 16px}
+.guide-list summary{font-weight:bold;cursor:pointer;color:#1e40af}
+.guide-list details p,.guide-list details li{line-height:1.6}
+.guide-list details ol,.guide-list details ul{padding-left:23px}
+@media(max-width:600px){main{padding:12px}header{padding:15px}header h1{font-size:19px}}
+
+/* Asistente DeskPilot */
+.ai-wrap{max-width:900px;margin:auto}
+.ai-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.ai-avatar{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:white;display:grid;place-items:center;font-weight:bold;font-size:20px}
+.ai-status{font-size:12px;color:#16a34a}
+.ai-chat{background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px;min-height:180px;max-height:420px;overflow-y:auto}
+.ai-message{max-width:88%;padding:11px 13px;border-radius:12px;margin:9px 0;line-height:1.5;overflow-wrap:anywhere}
+.ai-message.user{margin-left:auto;background:#dbeafe}
+.ai-message.bot{margin-right:auto;background:white;border:1px solid var(--border)}
+.ai-suggestions{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.ai-suggestions button{border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:20px;padding:8px 11px;font-size:13px;cursor:pointer}
+.ai-input-row{display:flex;gap:8px;align-items:center}
+.ai-input-row input{flex:1;min-width:0;margin:0}
+.ai-note{font-size:12px;color:var(--muted);line-height:1.5}
+@media(max-width:600px){.ai-input-row{flex-direction:column;align-items:stretch}.ai-input-row .btn{width:100%}}
+
+
+/* Centro de cuentas: primera etapa local */
+.account-hero{background:linear-gradient(135deg,#172554,#2563eb);color:white;border-radius:15px;padding:20px;margin-bottom:16px}
+.account-hero p{color:#dbeafe;line-height:1.5}
+.account-role{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--border);border-radius:10px;margin:8px 0;background:#fff}
+.account-role small{display:block;color:var(--muted);margin-top:4px}
+.account-warning{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:13px;border-radius:10px;line-height:1.5;margin:12px 0}
+
+</style>
+</head>
+<body>
+
+<header>
+ <div>
+  <h1>DeskPilot AI</h1>
+  <small>Tu espacio de trabajo inteligente</small>
+ </div>
+ <div id="nombreHeader">Mi negocio</div>
+</header>
+
+<nav>
+ <button class="nav active" data-screen="inicio">Inicio</button>
+ <button class="nav" data-screen="archivos">Archivos</button>
+ <button class="nav" data-screen="tareas">Tareas</button>
+ <button class="nav" data-screen="proyectos">Proyectos</button>
+ <button class="nav" data-screen="facturacion">Facturación</button>
+ <button class="nav" data-screen="estadisticas">Estadísticas</button>
+ <button class="nav" data-screen="finanzas">Finanzas</button>
+ <button class="nav" data-screen="reservaciones">Reservaciones</button>
+ <button class="nav" data-screen="kiosk">DeskPilot Kiosk</button>
+ <button class="nav" data-screen="automatizaciones">Automatizaciones</button>
+ <button class="nav" data-screen="asistente">Asistente IA</button>
+ <button class="nav" data-screen="notificaciones">Notificaciones <span id="contadorNotificaciones"></span></button>
+ <button class="nav" data-screen="configuracion">Configuración</button>
+ <button class="nav" data-screen="cuentas">Cuentas</button>
+ <button class="nav" data-screen="acerca">Acerca de</button>
+ <button class="nav" data-screen="guia">Guía de usuario</button>
+</nav>
+
+<main>
+
+<!-- INICIO -->
+<section class="screen visible" id="inicio">
+ <h2>Panel principal</h2>
+ <p class="muted">Bienvenido a DeskPilot AI. Aquí tienes el resumen de tu actividad.</p>
+ <div class="grid">
+  <div class="stat"><span>Productos registrados</span><strong id="totalProductos">0</strong></div>
+  <div class="stat"><span>Ventas realizadas</span><strong id="totalVentas">0</strong></div>
+  <div class="stat"><span>Tareas pendientes</span><strong id="totalTareas">0</strong></div>
+  <div class="stat"><span>Ingresos registrados</span><strong id="totalIngresos">$0.00</strong></div>
+ </div>
+ <div class="panel">
+  <h3>Accesos rápidos</h3>
+  <button class="btn" data-open="facturacion">Ir a facturación</button>
+  <button class="btn secondary" data-open="tareas">Ver tareas</button>
+  <button class="btn secondary" data-open="notificaciones">Ver notificaciones</button>
+ </div>
+ <div class="panel">
+  <h3>Actividad reciente</h3>
+  <div id="actividadInicio" class="muted">Todavía no hay actividad.</div>
+ </div>
+</section>
+
+<!-- ARCHIVOS -->
+<section class="screen" id="archivos">
+ <h2>Archivos</h2>
+ <div class="panel">
+  <h3>Guardar un archivo o nota</h3>
+  <label>Nombre</label><input id="archivoNombre" placeholder="Nombre del archivo">
+  <label>Contenido</label><textarea id="archivoContenido" placeholder="Escribe aquí..."></textarea>
+  <button class="btn" onclick="guardarArchivo()">Guardar</button>
+ </div>
+ <div class="panel">
+  <h3>Mis archivos</h3>
+  <div id="listaArchivos"></div>
+ </div>
+</section>
+
+<!-- TAREAS -->
+<section class="screen" id="tareas">
+ <h2>Gestión de tareas</h2>
+ <div class="panel">
+  <label>Nueva tarea</label><input id="tareaTexto" placeholder="¿Qué necesitas hacer?">
+  <label>Fecha límite</label><input type="date" id="tareaFecha">
+  <button class="btn" onclick="agregarTarea()">Crear tarea</button>
+ </div>
+ <div class="panel"><h3>Mis tareas</h3><div id="listaTareas"></div></div>
+</section>
+
+<!-- PROYECTOS -->
+<section class="screen" id="proyectos">
+ <h2>Proyectos</h2>
+ <div class="panel">
+  <label>Nombre del proyecto</label><input id="proyectoNombre" placeholder="Nombre">
+  <label>Descripción</label><textarea id="proyectoDescripcion" placeholder="Describe el proyecto"></textarea>
+  <button class="btn" onclick="agregarProyecto()">Crear proyecto</button>
+ </div>
+ <div class="panel"><h3>Mis proyectos</h3><div id="listaProyectos"></div></div>
+</section>
+
+<!-- FACTURACIÓN -->
+<section class="screen" id="facturacion">
+ <h2>Facturación y ventas</h2>
+ <p class="muted">Administra tus ventas, productos, clientes e inventario desde un solo lugar.</p>
+ <div class="subnav">
+  <button class="tabbtn active" data-tab="resumen">Resumen</button>
+  <button class="tabbtn" data-tab="venta">Nueva venta</button>
+  <button class="tabbtn" data-tab="productos">Productos e inventario</button>
+  <button class="tabbtn" data-tab="movimientos">Entradas y movimientos</button>
+  <button class="tabbtn" data-tab="clientes">Clientes</button>
+  <button class="tabbtn" data-tab="historial">Historial de ventas</button>
+  <button class="tabbtn" data-tab="ganancias">Ganancias</button>
+ </div>
+
+ <div class="subscreen visible" id="tab-resumen">
+  <div class="grid">
+   <div class="stat"><span>Ventas totales</span><strong id="resVentas">$0.00</strong></div>
+   <div class="stat"><span>Ganancias</span><strong id="resGanancias">$0.00</strong></div>
+   <div class="stat"><span>Productos</span><strong id="resProductos">0</strong></div>
+   <div class="stat"><span>Unidades en inventario</span><strong id="resStock">0</strong></div>
+  </div>
+  <div class="panel"><h3>Productos con poco stock</h3><div id="alertaStock"></div></div>
+  <div class="panel"><h3>Últimas ventas</h3><div id="ultimasVentas"></div></div>
+ </div>
+ 
+ <div class="subscreen" id="tab-venta">
+  <div class="panel">
+   <h3>Nueva venta</h3>
+   <label>Cliente</label><select id="ventaCliente"><option value="">Público general</option></select>
+   <label>Producto</label><select id="ventaProducto"></select>
+   <label>Cantidad</label><input id="ventaCantidad" type="number" min="1" value="1">
+   <button class="btn" onclick="agregarAlCarrito()">Agregar al carrito</button>
+  </div>
+  <div class="panel">
+   <h3>Carrito de venta</h3>
+   <div class="table-wrap"><table>
+    <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th><th></th></tr></thead>
+    <tbody id="carrito"></tbody>
+   </table></div>
+   <h3 id="totalCarrito">Total: $0.00</h3>
+   <label>Impuesto (%)</label><input id="impuestoVenta" type="number" min="0" value="0" oninput="renderCarrito()">
+   <button class="btn green" onclick="finalizarVenta()">Registrar venta</button>
+   <button class="btn secondary" onclick="vaciarCarrito()">Vaciar carrito</button>
+  </div>
+ </div>
+
+ <div class="subscreen" id="tab-productos">
+  <div class="panel">
+   <h3>Registrar producto</h3>
+   <label>Código</label><input id="prodCodigo" placeholder="Ej. P001">
+   <label>Nombre</label><input id="prodNombre" placeholder="Nombre del producto">
+   <label>Categoría</label><input id="prodCategoria" placeholder="Categoría">
+   <label>Imagen del producto (URL opcional)</label><input id="prodImagen" type="url" placeholder="https://...">
+   <div class="grid">
+    <div><label>Costo de compra</label><input id="prodCosto" type="number" min="0" step="0.01" placeholder="0.00"></div>
+    <div><label>Precio de venta</label><input id="prodPrecio" type="number" min="0" step="0.01" placeholder="0.00"></div>
+    <div><label>Stock inicial</label><input id="prodStock" type="number" min="0" value="0"></div>
+    <div><label>Stock mínimo</label><input id="prodMinimo" type="number" min="0" value="5"></div>
+   </div>
+   <button class="btn" onclick="guardarProducto()">Guardar producto</button>
+  </div>
+  <div class="panel">
+   <h3>Inventario</h3>
+   <div class="table-wrap"><table>
+    <thead><tr><th>Código</th><th>Producto</th><th>Costo</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead>
+    <tbody id="listaProductos"></tbody>
+   </table></div>
+  </div>
+ </div>
+
+ <div class="subscreen" id="tab-movimientos">
+  <div class="panel">
+   <h3>Registrar entrada o salida</h3>
+   <label>Producto</label><select id="movProducto"></select>
+   <label>Tipo de movimiento</label>
+   <select id="movTipo"><option value="Entrada">Entrada de inventario</option><option value="Salida">Salida de inventario</option></select>
+   <label>Cantidad</label><input id="movCantidad" type="number" min="1" value="1">
+   <label>Detalle</label><input id="movDetalle" placeholder="Motivo del movimiento">
+   <button class="btn" onclick="guardarMovimiento()">Registrar movimiento</button>
+  </div>
+  <div class="panel"><h3>Historial de movimientos</h3><div id="listaMovimientos"></div></div>
+ </div>
+
+ <div class="subscreen" id="tab-clientes">
+  <div class="panel">
+   <h3>Registrar cliente</h3>
+   <label>Nombre</label><input id="clienteNombre" placeholder="Nombre completo">
+   <label>Teléfono</label><input id="clienteTelefono" placeholder="Teléfono">
+   <label>Correo</label><input id="clienteCorreo" placeholder="Correo electrónico">
+   <label>Identificación</label><input id="clienteId" placeholder="Cédula o identificación">
+   <button class="btn" onclick="guardarCliente()">Guardar cliente</button>
+  </div>
+  <div class="panel"><h3>Clientes registrados</h3><div id="listaClientes"></div></div>
+ </div>
+
+ <div class="subscreen" id="tab-historial">
+  <div class="panel"><h3>Historial de ventas</h3><div id="listaVentas"></div></div>
+ </div>
+
+ <div class="subscreen" id="tab-ganancias">
+  <div class="grid">
+   <div class="stat"><span>Ingresos</span><strong id="ganIngresos">$0.00</strong></div>
+   <div class="stat"><span>Costo de productos vendidos</span><strong id="ganCostos">$0.00</strong></div>
+   <div class="stat"><span>Ganancia estimada</span><strong id="ganTotal">$0.00</strong></div>
+  </div>
+  <div class="panel"><p class="muted">La ganancia se calcula restando el costo de los productos vendidos a los ingresos registrados.</p></div>
+ </div>
+</section>
+
+<!-- ESTADÍSTICAS AVANZADAS -->
+<section class="screen" id="estadisticas">
+ <h2>Estadísticas avanzadas</h2>
+
+ <div class="grid">
+  <div class="stat">
+   <span>Ingresos totales</span>
+   <strong id="estadIngresos">$0.00</strong>
+  </div>
+  <div class="stat">
+   <span>Ganancias</span>
+   <strong id="estadGanancias">$0.00</strong>
+  </div>
+  <div class="stat">
+   <span>Unidades vendidas</span>
+   <strong id="estadUnidades">0</strong>
+  </div>
+  <div class="stat">
+   <span>Productos registrados</span>
+   <strong id="estadProductos">0</strong>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3>Ventas por mes</h3>
+  <div id="graficoVentas"></div>
+ </div>
+
+ <div class="panel">
+  <h3>Productos más vendidos</h3>
+  <div id="productosTop"></div>
+ </div>
+</section>
+
+<!-- FINANZAS Y GASTOS -->
+<section class="screen" id="finanzas">
+ <h2>Finanzas y gastos</h2>
+
+ <div class="grid">
+  <div class="stat">
+   <span>Ingresos</span>
+   <strong id="finIngresos">$0.00</strong>
+  </div>
+  <div class="stat">
+   <span>Gastos</span>
+   <strong id="finGastos">$0.00</strong>
+  </div>
+  <div class="stat">
+   <span>Ganancia neta estimada</span>
+   <strong id="finNeto">$0.00</strong>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3>Registrar gasto</h3>
+  <label>Concepto</label>
+  <input id="gastoConcepto" placeholder="Ej. Alquiler">
+  <label>Categoría</label>
+  <select id="gastoCategoria">
+   <option>Alquiler</option>
+   <option>Servicios básicos</option>
+   <option>Compras</option>
+   <option>Sueldos</option>
+   <option>Transporte</option>
+   <option>Otros</option>
+  </select>
+  <label>Valor</label>
+  <input id="gastoValor" type="number" min="0.01" step="0.01" placeholder="0.00">
+  <button class="btn" onclick="guardarGasto()">Registrar gasto</button>
+ </div>
+
+ <div class="panel">
+  <h3>Historial de gastos</h3>
+  <div id="listaGastos"></div>
+ </div>
+</section>
+
+<!-- RESERVACIONES -->
+<section class="screen" id="reservaciones">
+ <h2>Reservaciones y citas</h2>
+ <p class="muted">Organiza reservas de restaurantes, hoteles, salones, consultas y otros servicios.</p>
+ <div class="panel">
+  <h3 id="tituloFormularioReserva">Nueva reservación</h3>
+  <input type="hidden" id="resId">
+  <div class="grid">
+   <div><label>Nombre del cliente</label><input id="resCliente" placeholder="Nombre completo"></div>
+   <div><label>Teléfono</label><input id="resTelefono" type="tel" placeholder="Teléfono de contacto"></div>
+   <div>
+    <label>Tipo de reservación</label>
+    <select id="resTipo" onchange="actualizarCampoReserva()">
+     <option value="Restaurante">Restaurante</option>
+     <option value="Hotel">Hotel</option>
+     <option value="Salón">Salón / Barbería</option>
+     <option value="Cita profesional">Cita profesional</option>
+     <option value="Evento">Evento</option>
+     <option value="Otro">Otro</option>
+    </select>
+   </div>
+   <div><label id="resDetalleLabel">Mesa o área</label><input id="resDetalle" placeholder="Ej. Mesa 4"></div>
+   <div><label>Fecha</label><input id="resFecha" type="date"></div>
+   <div><label>Hora</label><input id="resHora" type="time"></div>
+   <div><label>Número de personas (si aplica)</label><input id="resPersonas" type="number" min="1" value="1"></div>
+   <div><label>Estado</label>
+    <select id="resEstado">
+     <option value="Pendiente">Pendiente</option>
+     <option value="Confirmada">Confirmada</option>
+     <option value="Completada">Completada</option>
+     <option value="Cancelada">Cancelada</option>
+    </select>
+   </div>
+  </div>
+  <label>Notas adicionales</label><textarea id="resNotas" placeholder="Detalles importantes (opcional)"></textarea>
+  <button class="btn" onclick="guardarReserva()">Guardar reservación</button>
+  <button class="btn secondary" onclick="limpiarFormularioReserva()">Limpiar</button>
+ </div>
+ <div class="panel">
+  <h3>Agenda de reservaciones</h3>
+  <input id="buscarReservas" placeholder="Buscar por cliente, teléfono o tipo..." oninput="renderReservaciones()">
+  <div class="grid">
+   <div class="stat"><span>Próximas</span><strong id="resTotalProximas">0</strong></div>
+   <div class="stat"><span>Pendientes</span><strong id="resTotalPendientes">0</strong></div>
+   <div class="stat"><span>Confirmadas</span><strong id="resTotalConfirmadas">0</strong></div>
+  </div>
+  <div id="listaReservaciones"></div>
+ </div>
+</section>
+
+\n<!-- DESKPILOT KIOSK -->
+<section class="screen" id="kiosk">
+ <h2>DeskPilot Kiosk</h2>
+ <p class="muted">Sistema de autoservicio para restaurantes. Los productos se conectan con el inventario de Facturación.</p>
+ <div class="subnav">
+  <button class="kiosk-tabbtn active" data-kiosktab="cliente">Pantalla del cliente</button>
+  <button class="kiosk-tabbtn" data-kiosktab="pedidos">Pedidos y caja</button>
+  <button class="kiosk-tabbtn" data-kiosktab="cocina">Cocina</button>
+  <button class="kiosk-tabbtn" data-kiosktab="ajustes">Configuración</button>
+ </div>
+ <div class="subscreen kiosk-subscreen visible" id="kiosktab-cliente">
+  <div class="panel">
+   <div class="grid">
+    <div><h3 id="kioskTituloBienvenida">¡Bienvenido!</h3><p class="muted">Elige tus productos para comenzar.</p></div>
+    <div><label>Identificador de terminal</label><input id="kioskTerminal" value="KIOSK-01" maxlength="30"></div>
+   </div>
+   <label>Filtrar por categoría</label><select id="kioskCategoria" onchange="renderKioskProductos()"><option value="">Todas las categorías</option></select>
+   <div id="kioskProductos" class="grid"></div>
+  </div>
+  <div class="panel">
+   <h3>Tu pedido</h3><div id="kioskCarrito"></div>
+   <h3 id="kioskTotal">Total: $0.00</h3>
+   <label>Nombre para el pedido (opcional)</label><input id="kioskNombreCliente" placeholder="Tu nombre">
+   <label>Forma de pago</label><select id="kioskPago"><option value="efectivo">Efectivo en caja</option><option value="tarjeta">Tarjeta</option></select>
+   <button class="btn green" onclick="confirmarPedidoKiosk()">Confirmar pedido</button>
+   <button class="btn secondary" onclick="vaciarKioskCarrito()">Vaciar pedido</button>
+   <p class="muted">El efectivo se paga en caja. El cobro con tarjeta requiere conectar una pasarela de pago segura.</p>
+  </div>
+ </div>
+ <div class="subscreen kiosk-subscreen" id="kiosktab-pedidos">
+  <div class="grid">
+   <div class="stat"><span>Pendientes de pago</span><strong id="kioskPendientesPago">0</strong></div>
+   <div class="stat"><span>En cocina</span><strong id="kioskEnCocina">0</strong></div>
+   <div class="stat"><span>Listos</span><strong id="kioskListos">0</strong></div>
+  </div>
+  <div class="panel"><h3>Pedidos y caja</h3><div id="kioskListaPedidos"></div></div>
+ </div>
+ <div class="subscreen kiosk-subscreen" id="kiosktab-cocina">
+  <div class="panel"><h3>Pedidos para preparar</h3><p class="muted">Solo aparecen aquí los pedidos cuyo pago fue confirmado en caja.</p><div id="kioskListaCocina"></div></div>
+ </div>
+ <div class="subscreen kiosk-subscreen" id="kiosktab-ajustes">
+  <div class="panel"><h3>Configuración</h3>
+   <label>Nombre del restaurante</label><input id="kioskNombreLocal" placeholder="Mi restaurante">
+   <label>Mensaje de bienvenida</label><input id="kioskBienvenida" placeholder="¡Bienvenido!"></input>
+   <label>Terminal predeterminada</label><input id="kioskTerminalConfig" placeholder="KIOSK-01">
+   <button class="btn" onclick="guardarKioskConfig()">Guardar configuración</button>
+  </div>
+  <div class="panel"><h3>Plan DeskPilot Kiosk</h3><p><strong>$1 al mes por negocio</strong> (precio propuesto).</p><p class="muted">La suscripción real requiere integrar un sistema de cuentas y cobros.</p></div>
+  <div class="panel"><h3>Estado de conexiones</h3>
+   <p>✓ Inventario del mismo dispositivo conectado.</p><p>✓ Los pedidos pagados se registran en Facturación.</p>
+   <p>• Tarjetas: falta integrar una pasarela de pago; esta versión no solicita ni guarda datos bancarios.</p>
+   <p>• Aviso al chef: se crea una notificación dentro de DeskPilot. Para avisar al teléfono aunque la app esté cerrada se necesita un servidor y notificaciones push.</p>
+   <p>• Varios kioscos en distintos dispositivos: requieren sincronización en la nube. Esta primera versión guarda los datos en este dispositivo.</p>
+  </div>
+ </div>
+</section>
+
+<!-- AUTOMATIZACIONES -->
+<section class="screen" id="automatizaciones">
+ <h2>Automatizaciones</h2>
+ <p class="muted">Administra los avisos y recordatorios automáticos de DeskPilot.</p>
+
+ <div class="panel">
+  <h3>Reglas automáticas</h3>
+  <p><label><input id="autoStock" type="checkbox" style="width:auto" onchange="guardarReglasAuto()"> Alertar cuando un producto llegue al stock mínimo.</label></p>
+  <p><label><input id="autoTareas" type="checkbox" style="width:auto" onchange="guardarReglasAuto()"> Recordar tareas que vencen hoy o están atrasadas.</label></p>
+  <p><label><input id="autoGastos" type="checkbox" style="width:auto" onchange="guardarReglasAuto()"> Crear una notificación al registrar un gasto.</label></p>
+  <p><label><input id="autoReservas" type="checkbox" style="width:auto" onchange="guardarReglasAuto()"> Avisar cuando una reservación sea dentro de las próximas 24 horas.</label></p>
+ </div>
+
+ <div class="panel">
+  <h3>🔔 Recordatorios automáticos</h3>
+  <p class="muted">Programa avisos para actividades, reuniones, pagos y pendientes.</p>
+
+  <label>Nombre del recordatorio</label>
+  <input id="recordatorioTitulo" placeholder="Ej. Pagar factura">
+
+  <label>Descripción</label>
+  <textarea id="recordatorioDescripcion" placeholder="Detalles del recordatorio"></textarea>
+
+  <label>Fecha</label>
+  <input id="recordatorioFecha" type="date">
+
+  <label>Hora</label>
+  <input id="recordatorioHora" type="time">
+
+  <label>Repetición</label>
+  <select id="recordatorioRepeticion">
+   <option value="ninguna">Una sola vez</option>
+   <option value="diaria">Todos los días</option>
+   <option value="semanal">Cada semana</option>
+   <option value="mensual">Cada mes</option>
+  </select>
+
+  <button class="btn" onclick="guardarRecordatorio()">Guardar recordatorio</button>
+ </div>
+
+ <div class="panel">
+  <h3>Mis recordatorios</h3>
+  <div id="listaRecordatorios"></div>
+ </div>
+
+ <div class="panel">
+  <h3>Estado de las reglas</h3>
+  <div id="estadoAutomatizaciones" class="muted"></div>
+  <button class="btn secondary" onclick="revisarAutomatizaciones();renderAutomatizaciones()">Revisar ahora</button>
+ </div>
+</section>
+
+<!-- ASISTENTE -->
+<section class="screen" id="asistente">
+ <h2>DeskPilot AI Assistant</h2>
+ <p class="muted">Tu centro de consultas y análisis del negocio.</p>
+ <div class="ai-wrap">
+  <div class="panel">
+   <div class="ai-head">
+    <div class="ai-avatar">DP</div>
+    <div><h3 style="margin:0">Asistente DeskPilot</h3><div class="ai-status">● Módulo preparado · modo local</div></div>
+   </div>
+   <div class="ai-chat" id="chatMensajes" aria-live="polite">
+    <div class="ai-message bot"><strong>DeskPilot:</strong><br>¡Hola! Puedo consultar los datos que tienes guardados en esta aplicación. Pregúntame por ventas, ganancias, gastos, inventario o tareas.</div>
+   </div>
+   <div class="ai-suggestions">
+    <button type="button" onclick="preguntaRapida('¿Cuánto he vendido?')">Total de ventas</button>
+    <button type="button" onclick="preguntaRapida('¿Cuánta ganancia tengo?')">Ganancias</button>
+    <button type="button" onclick="preguntaRapida('¿Qué productos tienen poco stock?')">Stock bajo</button>
+    <button type="button" onclick="preguntaRapida('¿Cuáles son mis gastos?')">Gastos</button>
+    <button type="button" onclick="preguntaRapida('¿Cuántas tareas tengo pendientes?')">Tareas pendientes</button>
+   </div>
+   <div class="ai-input-row">
+    <input id="chatPregunta" placeholder="Escribe una pregunta sobre tu negocio..." onkeydown="if(event.key==='Enter')preguntarAsistente()">
+    <button class="btn" onclick="preguntarAsistente()">Enviar</button>
+   </div>
+   <p class="ai-note">Importante: esta etapa consulta los datos localmente. Todavía no está conectada a una IA externa; la conexión real se añadirá mediante un servidor seguro. No escribas contraseñas ni datos de tarjetas aquí.</p>
+  </div>
+ </div>
+</section>
+
+<!-- NOTIFICACIONES -->
+<section class="screen" id="notificaciones">
+ <h2>Centro de notificaciones</h2>
+ <div class="panel">
+  <h3>Crear notificación</h3>
+  <label>Título</label><input id="notifTitulo" placeholder="Título">
+  <label>Mensaje</label><textarea id="notifMensaje" placeholder="Escribe el mensaje"></textarea>
+  <label>Tipo</label>
+  <select id="notifTipo"><option value="info">Información</option><option value="alerta">Alerta</option><option value="exito">Éxito</option></select>
+  <button class="btn" onclick="crearNotificacionManual()">Crear notificación</button>
+  <button class="btn secondary" onclick="marcarTodasLeidas()">Marcar todas como leídas</button>
+ </div>
+ <div class="panel">
+  <h3>Mis notificaciones</h3>
+  <select id="filtroNotif" onchange="renderNotificaciones()">
+   <option value="todas">Todas</option><option value="no">No leídas</option><option value="si">Leídas</option>
+  </select>
+  <div id="listaNotificaciones"></div>
+ </div>
+</section>
+
+<!-- CONFIGURACIÓN -->
+<section class="screen" id="configuracion">
+ <h2>Configuración</h2>
+ <div class="panel">
+  <h3>Datos del negocio</h3>
+  <label>Nombre del negocio</label><input id="configNombre" placeholder="Mi negocio">
+  <button class="btn" onclick="guardarConfiguracion()">Guardar cambios</button>
+ </div>
+ <div class="panel">
+  <h3>Copias de seguridad</h3>
+  <p class="muted">Descarga tus datos para guardarlos o impórtalos en otro momento.</p>
+  <button class="btn" onclick="exportarDatos()">Descargar copia de seguridad</button>
+  <label>Restaurar copia</label><input type="file" id="importarArchivo" accept=".json">
+  <button class="btn secondary" onclick="importarDatos()">Restaurar datos</button>
+ </div>
+ <div class="panel">
+  <h3>Restablecer DeskPilot AI</h3>
+  <p class="muted">Borra los productos, ventas, clientes, tareas, proyectos, archivos, gastos, reservaciones, pedidos, recordatorios y demás información guardada en DeskPilot.</p>
+  <p><strong>Advertencia:</strong> esta acción no se puede deshacer. Descarga primero una copia de seguridad si quieres conservar tus datos.</p>
+  <button class="btn danger" onclick="restablecerDeskPilot()">🗑️ Restablecer todos los datos</button>
+ </div>
+</section>
+
+<!-- ACERCA -->
+<section class="screen" id="acerca">
+ <h2>Acerca de DeskPilot AI</h2>
+ <div class="panel">
+  <h3>DeskPilot AI</h3>
+  <p>Una plataforma de productividad y gestión empresarial.</p>
+  <p>Incluye organización de tareas, proyectos, archivos, facturación, inventario, clientes y notificaciones.</p>
+  <span class="tag">Versión 1.0</span>
+ </div>
+</section>
+
+<!-- GUÍA DE USUARIO -->
+<section class="screen" id="guia">
+ <h2>Guía de usuario de DeskPilot AI</h2>
+ <p class="muted">Aprende a utilizar los módulos principales de tu negocio. Abre cada tema para consultar sus instrucciones.</p>
+ <div class="panel">
+  <h3>Bienvenido a DeskPilot AI</h3>
+  <p>DeskPilot AI reúne herramientas para organizar actividades, productos, ventas y operaciones del negocio desde una sola aplicación.</p>
+  <p><strong>Consejo:</strong> antes de empezar, entra en Configuración, escribe el nombre de tu negocio y guarda los cambios. Haz copias de seguridad periódicas desde esa misma sección.</p>
+ </div>
+ <div class="panel guide-list">
+  <details open><summary>1. Primeros pasos y configuración</summary>
+   <ol><li>Abre DeskPilot AI desde tu dispositivo.</li><li>Entra en <strong>Configuración</strong>.</li><li>Escribe el nombre de tu negocio y pulsa <strong>Guardar cambios</strong>.</li><li>Revisa los módulos del menú para conocer las herramientas disponibles.</li><li>En Copias de seguridad, descarga periódicamente un archivo de respaldo y guárdalo en un lugar seguro.</li></ol>
+  </details>
+  <details><summary>2. Inicio</summary>
+   <p>El Panel principal presenta indicadores como productos registrados, ventas, tareas pendientes e ingresos registrados. También ofrece accesos rápidos a algunas secciones y muestra actividad reciente.</p>
+  </details>
+  <details><summary>3. Archivos y notas</summary>
+   <ol><li>Abre <strong>Archivos</strong>.</li><li>Escribe un nombre para la nota o archivo.</li><li>Introduce el contenido.</li><li>Pulsa <strong>Guardar</strong> y consulta los elementos guardados en “Mis archivos”.</li></ol>
+  </details>
+  <details><summary>4. Tareas</summary>
+   <ol><li>Entra en <strong>Tareas</strong>.</li><li>Escribe la actividad que necesitas realizar.</li><li>Selecciona una fecha límite si corresponde.</li><li>Pulsa <strong>Crear tarea</strong> y utiliza la lista para revisar su progreso.</li></ol>
+  </details>
+  <details><summary>5. Proyectos</summary>
+   <ol><li>Abre <strong>Proyectos</strong>.</li><li>Escribe el nombre y la descripción del proyecto.</li><li>Pulsa <strong>Crear proyecto</strong>.</li><li>Consulta tus proyectos en “Mis proyectos”.</li></ol>
+  </details>
+  <details><summary>6. Facturación y ventas</summary>
+   <p>La sección Facturación agrupa el resumen, las ventas, los productos, los movimientos, los clientes, el historial y las ganancias.</p>
+   <ol><li>Registra primero tus productos en <strong>Productos e inventario</strong>.</li><li>Para vender, abre <strong>Nueva venta</strong>.</li><li>Selecciona el cliente (o público general), el producto y la cantidad.</li><li>Agrega los artículos al carrito, revisa los importes y finaliza la venta.</li><li>Consulta las operaciones guardadas en <strong>Historial de ventas</strong>.</li></ol>
+  </details>
+  <details><summary>7. Productos e inventario</summary>
+   <p>Registra cada artículo con su código, nombre, categoría, costo, precio, stock y stock mínimo. Mantén las cantidades actualizadas para que las ventas y los pedidos se reflejen correctamente.</p>
+   <p>Ejemplo: Hamburguesa clásica; categoría Hamburguesas; costo $2.00; precio $3.50; stock inicial 30.</p>
+  </details>
+  <details><summary>8. DeskPilot Kiosk</summary>
+   <p>DeskPilot Kiosk ofrece una pantalla de autoservicio para que el cliente consulte productos, los agregue al carrito y confirme un pedido. El área administrativa permite revisar pedidos, gestionar pagos en caja y consultar el área de cocina.</p>
+   <ol><li>Registra los productos y su stock en Facturación.</li><li>Abre DeskPilot Kiosk y revisa la pantalla del cliente.</li><li>Realiza un pedido de prueba.</li><li>Gestiona el pedido desde Pedidos y caja y revisa su estado en Cocina.</li></ol>
+  </details>
+  <details><summary>9. Estadísticas y finanzas</summary>
+   <p>Utiliza Estadísticas para revisar los indicadores disponibles sobre la actividad del negocio. En Finanzas puedes registrar gastos y consultar la información financiera que presenta la aplicación. Mantén los datos al día para obtener resultados útiles.</p>
+  </details>
+  <details><summary>10. Reservaciones</summary>
+   <p>Entra en Reservaciones para registrar y consultar las reservas de clientes. Comprueba que los datos y la fecha estén correctos antes de guardar cada registro.</p>
+  </details>
+  <details><summary>11. Automatizaciones y recordatorios</summary>
+   <p>En Automatizaciones puedes revisar las reglas disponibles y crear recordatorios con título, descripción, fecha, hora y repetición. Los avisos programados se revisan mientras DeskPilot AI permanece abierto; el navegador o la aplicación deben estar ejecutándose para que se comprueben.</p>
+  </details>
+  <details><summary>12. Notificaciones</summary>
+   <p>Abre Notificaciones para consultar los avisos generados por las funciones de la aplicación. Revisa esta sección con frecuencia para mantenerte al tanto de la actividad.</p>
+  </details>
+  <details><summary>13. Asistente IA</summary>
+   <p>Esta sección está destinada a la asistencia inteligente. La conexión con un servicio de IA externo y el análisis automático de los datos del negocio requieren configurar una API y un servidor seguro. Si todavía no se han configurado, el asistente no debe considerarse una IA conectada.</p>
+  </details>
+  <details><summary>14. Copias de seguridad y solución de problemas</summary>
+   <ul><li>Descarga una copia de seguridad antes de cambiar de dispositivo o actualizar el archivo de la aplicación.</li><li>Guarda el archivo de respaldo fuera de la carpeta temporal de descargas.</li><li>Si no ves un producto en Kiosk, revisa que esté registrado y que tenga existencias.</li><li>Si una pantalla no responde, cierra y vuelve a abrir la aplicación. No borres los datos del navegador sin tener una copia de seguridad.</li><li>Los pagos reales con tarjeta, las notificaciones push al celular del chef y la sincronización entre varios dispositivos necesitan servicios externos y configuración adicional.</li></ul>
+  </details>
+ </div>
+ <div class="panel">
+  <h3>¿Necesitas ayuda?</h3>
+  <p>Consulta esta guía y revisa que la información del negocio esté actualizada. Para proteger tus datos, conserva siempre una copia de seguridad reciente.</p>
+  <span class="tag">Manual de usuario · Versión 1.0</span>
+ </div>
+</section>
+
+<!-- CUENTAS -->
+<section class="screen" id="cuentas">
+ <h2>Centro de cuentas</h2>
+ <div class="account-hero">
+  <h3>Tu negocio, tu equipo y tus permisos</h3>
+  <p>Preparamos aquí la estructura de las cuentas independientes de DeskPilot AI.</p>
+  <span class="tag">Etapa 1 · Configuración local</span>
+ </div>
+ <div class="panel" id="dpAuthPanel">
+  <h3>Cuenta DeskPilot AI · Supabase</h3>
+  <p class="muted">Registra una cuenta o inicia sesión con tu correo. La contraseña se procesa mediante Supabase Auth; DeskPilot no la guarda en el HTML ni en localStorage.</p>
+  <label for="dpAuthEmail">Correo electrónico</label>
+  <input id="dpAuthEmail" type="email" autocomplete="email" placeholder="tu@correo.com">
+  <label for="dpAuthPassword">Contraseña</label>
+  <input id="dpAuthPassword" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+   <button class="btn" type="button" onclick="dpRegistrar()">Crear cuenta</button>
+   <button class="btn secondary" type="button" onclick="dpIniciarSesion()">Iniciar sesión</button>
+   <button class="btn danger" type="button" onclick="dpCerrarSesion()">Cerrar sesión</button>
+  </div>
+  <p id="dpAuthStatus" class="muted" role="status" aria-live="polite">Conexión preparada. Regístrate o inicia sesión.</p>
+  <div id="dpBusinessBox" style="display:none;margin-top:14px">
+   <label for="dpBusinessName">Nombre del negocio</label>
+   <input id="dpBusinessName" placeholder="Ej. Mi Restaurante">
+   <button class="btn" type="button" onclick="dpCrearNegocio()">Crear mi negocio en la nube</button>
+  </div>
+  <div id="dpBusinessInfo" class="account-role" style="display:none"></div>
+ </div>
+ <div class="account-warning"><strong>Importante:</strong> la conexión de cuentas con Supabase está preparada. Los módulos actuales (ventas, productos, gastos, etc.) todavía guardan sus datos localmente en este dispositivo; aún no se sincronizan ni se aíslan en la nube por negocio. No introduzcas datos bancarios ni información de tarjetas.</div>
+ <div class="panel">
+  <h3>Perfil del negocio</h3>
+  <label for="cuentaNombreNegocio">Nombre del negocio</label>
+  <input id="cuentaNombreNegocio" placeholder="Ej. Mi Restaurante">
+  <label for="cuentaPropietario">Nombre del administrador</label>
+  <input id="cuentaPropietario" placeholder="Nombre del propietario">
+  <label for="cuentaCorreo">Correo de contacto</label>
+  <input id="cuentaCorreo" type="email" placeholder="correo@ejemplo.com">
+  <button class="btn" onclick="guardarPerfilCuenta()">Guardar perfil del negocio</button>
+  <p class="muted" id="cuentaEstado" aria-live="polite">Perfil aún no configurado.</p>
+ </div>
+ <div class="panel">
+  <h3>Equipo y roles</h3>
+  <p class="muted">Agrega una lista de referencia de las personas que formarán parte del negocio.</p>
+  <label for="equipoNombre">Nombre del integrante</label>
+  <input id="equipoNombre" placeholder="Nombre y apellido">
+  <label for="equipoCorreo">Correo de contacto (opcional)</label>
+  <input id="equipoCorreo" type="email" placeholder="persona@ejemplo.com">
+  <label for="equipoRol">Rol</label>
+  <select id="equipoRol"><option value="Gerente">Gerente</option><option value="Empleado">Empleado</option></select>
+  <button class="btn" onclick="agregarIntegrante()">Agregar a la lista</button>
+  <div id="listaEquipo"><p class="empty">Todavía no hay integrantes registrados.</p></div>
+ </div>
+ <div class="panel">
+  <h3>Roles previstos del equipo</h3>
+  <div class="account-role"><div><strong><span>Administrador</span></strong><small>Control de configuración, equipo y negocio.</small></div><span class="tag">Control total</span></div>
+  <div class="account-role"><div><strong>Gerente</strong><small>Gestión de operaciones y reportes autorizados.</small></div><span class="tag">Gestión</span></div>
+  <div class="account-role"><div><strong>Empleado</strong><small>Acceso únicamente a las funciones que se le permitan.</small></div><span class="tag">Limitado</span></div>
+  <p class="muted">Los roles se muestran como referencia. La invitación de empleados y los permisos efectivos se configurarán en una etapa posterior.</p>
+ </div>
+</section>
+
+</main>
+<footer>DeskPilot AI · Tu espacio de trabajo</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const $=id=>document.getElementById(id);
+const leer=(key,def=[])=>{try{return JSON.parse(localStorage.getItem(key))??def}catch{return def}};
+const guardar=(key,val)=>localStorage.setItem(key,JSON.stringify(val));
+const dinero=n=>"$"+Number(n||0).toFixed(2);
+const fecha=()=>new Date().toLocaleString("es-EC");
+
+// Restablece únicamente los datos guardados por DeskPilot (claves dp_).
+function restablecerDeskPilot(){
+ const confirmar=confirm("¿Seguro que quieres borrar todos los datos de DeskPilot AI? Esta acción no se puede deshacer.");
+ if(!confirmar)return;
+ const segundaConfirmacion=prompt('Para confirmar, escribe BORRAR en mayúsculas:');
+ if(segundaConfirmacion!=="BORRAR"){
+  alert("No se borró ningún dato.");
+  return;
+ }
+ for(let i=localStorage.length-1;i>=0;i--){
+  const clave=localStorage.key(i);
+  if(clave && clave.startsWith("dp_")) localStorage.removeItem(clave);
+ }
+ alert("DeskPilot AI se ha restablecido. La aplicación se volverá a iniciar.");
+ location.reload();
+}
+
+let productos=leer("dp_productos"),clientes=leer("dp_clientes"),ventas=leer("dp_ventas"),tareas=leer("dp_tareas"),proyectos=leer("dp_proyectos"),movimientos=leer("dp_movimientos"),archivos=leer("dp_archivos"),notificaciones=leer("dp_notificaciones");
+let gastos=leer("dp_gastos");
+let reservaciones=leer("dp_reservaciones");
+let reglasAuto=leer("dp_automatizaciones",{stock:true,tareas:true,gastos:true,reservas:true});
+let eventosAuto=leer("dp_auto_eventos",[]);
+let carrito=[];
+
+  
+// ==========================================
+// NAVEGACIÓN Y GUARDADO GENERAL
+// ==========================================
+
+function irPantalla(nombre){
+ document.querySelectorAll(".screen").forEach(p=>p.classList.remove("visible"));
+ const destino=$(nombre);
+ if(destino)destino.classList.add("visible");
+ document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.screen===nombre));
+}
+
+document.querySelectorAll(".nav").forEach(b=>{
+ b.onclick=()=>irPantalla(b.dataset.screen);
+});
+
+document.querySelectorAll("[data-open]").forEach(b=>{
+ b.onclick=()=>irPantalla(b.dataset.open);
+});
+
+document.querySelectorAll(".tabbtn").forEach(b=>{
+ b.onclick=()=>{
+  document.querySelectorAll(".tabbtn").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".subscreen").forEach(x=>x.classList.remove("visible"));
+  b.classList.add("active");
+  const destino=$("tab-"+b.dataset.tab);
+  if(destino)destino.classList.add("visible");
+ };
+});
+
+function persistir(){
+ guardar("dp_productos",productos);
+ guardar("dp_clientes",clientes);
+ guardar("dp_ventas",ventas);
+ guardar("dp_tareas",tareas);
+ guardar("dp_proyectos",proyectos);
+ guardar("dp_movimientos",movimientos);
+ guardar("dp_archivos",archivos);
+ guardar("dp_notificaciones",notificaciones);
+ guardar("dp_gastos",gastos);
+ guardar("dp_reservaciones",reservaciones);
+ guardar("dp_automatizaciones",reglasAuto);
+ guardar("dp_auto_eventos",eventosAuto);
+ if(typeof pedidosKiosk!=="undefined")guardar("dp_pedidos_kiosk",pedidosKiosk);
+ if(typeof configKiosk!=="undefined")guardar("dp_config_kiosk",configKiosk);
+ actualizarTodo();
+ revisarAutomatizaciones();
+}
+
+function actualizarTodo(){
+ renderInicio();
+ renderArchivos();
+ renderTareas();
+ renderProyectos();
+ renderProductos();
+ renderClientes();
+ renderMovimientos();
+ renderVentas();
+ renderCarrito();
+ renderFinanzas();
+ renderEstadisticas();
+ renderNotificaciones();
+ renderReservaciones();
+ renderAutomatizaciones();
+ if(typeof renderKiosk==="function")renderKiosk();
+ actualizarSelectores();
+ actualizarContadorNotificaciones();
+}
+
+function actualizarSelectores(){
+ const producto=$("ventaProducto");
+ const movimiento=$("movProducto");
+ const cliente=$("ventaCliente");
+ if(producto){
+  producto.innerHTML=productos.map(p=>`<option value="${p.codigo}">${p.nombre} - ${dinero(p.precio)} (Stock: ${p.stock})</option>`).join("");
+ }
+ if(movimiento){
+  movimiento.innerHTML=productos.map(p=>`<option value="${p.codigo}">${p.nombre}</option>`).join("");
+ }
+ if(cliente){
+  cliente.innerHTML='<option value="">Público general</option>'+clientes.map(c=>`<option value="${c.nombre}">${c.nombre}</option>`).join("");
+ }
+}
+
+// ==========================================
+// INICIO
+// ==========================================
+
+function renderInicio(){
+ $("totalProductos").textContent=productos.length;
+ $("totalVentas").textContent=ventas.length;
+ $("totalTareas").textContent=tareas.filter(t=>!t.completada).length;
+ $("totalIngresos").textContent=dinero(ventas.reduce((s,v)=>s+Number(v.total),0));
+
+ const actividad=[
+  ...ventas.map(v=>({texto:"Venta registrada: "+v.numero,fecha:v.fecha})),
+  ...gastos.map(g=>({texto:"Gasto registrado: "+g.concepto,fecha:g.fecha}))
+ ].slice(-5).reverse();
+
+ $("actividadInicio").innerHTML=actividad.length
+  ?actividad.map(a=>`<p>• ${a.texto} <small class="muted">${a.fecha}</small></p>`).join("")
+  :"Todavía no hay actividad.";
+}
+
+// ==========================================
+// ARCHIVOS Y NOTAS
+// ==========================================
+
+function guardarArchivo(){
+ const nombre=$("archivoNombre").value.trim();
+ const contenido=$("archivoContenido").value.trim();
+ if(!nombre||!contenido)return alert("Completa el nombre y el contenido.");
+ archivos.push({id:Date.now(),nombre,contenido});
+ $("archivoNombre").value="";
+ $("archivoContenido").value="";
+ persistir();
+}
+
+function renderArchivos(){
+ $("listaArchivos").innerHTML=archivos.length?archivos.map(a=>`
+  <div class="notification-item">
+   <h3>${escapar(a.nombre)}</h3>
+   <p>${escapar(a.contenido)}</p>
+   <button class="btn danger" onclick="eliminarArchivo(${a.id})">Eliminar</button>
+  </div>`).join(""):'<p class="empty">No tienes archivos guardados.</p>';
+}
+
+function eliminarArchivo(id){
+ if(!confirm("¿Eliminar este archivo?"))return;
+ archivos=archivos.filter(a=>a.id!==id);
+ persistir();
+}
+
+// ==========================================
+// TAREAS
+// ==========================================
+
+function agregarTarea(){
+ const texto=$("tareaTexto").value.trim();
+ const fechaT=$("tareaFecha").value;
+ if(!texto)return alert("Escribe una tarea.");
+ tareas.push({id:Date.now(),texto,fecha:fechaT,completada:false});
+ $("tareaTexto").value="";
+ $("tareaFecha").value="";
+ persistir();
+}
+
+function cambiarTarea(id){
+ const t=tareas.find(x=>x.id===id);
+ if(!t)return;
+ t.completada=!t.completada;
+ persistir();
+}
+
+function eliminarTarea(id){
+ if(!confirm("¿Eliminar esta tarea?"))return;
+ tareas=tareas.filter(t=>t.id!==id);
+ persistir();
+}
+
+function renderTareas(){
+ $("listaTareas").innerHTML=tareas.length?tareas.map(t=>`
+  <div class="notification-item">
+   <strong>${escapar(t.texto)}</strong>
+   <p class="muted">Fecha límite: ${t.fecha||"Sin fecha"}</p>
+   <span class="tag">${t.completada?"Completada":"Pendiente"}</span>
+   <div class="actions">
+    <button class="btn green" onclick="cambiarTarea(${t.id})">${t.completada?"Reabrir":"Completar"}</button>
+    <button class="btn danger" onclick="eliminarTarea(${t.id})">Eliminar</button>
+   </div>
+  </div>`).join(""):'<p class="empty">No tienes tareas registradas.</p>';
+}
+
+// ==========================================
+// PROYECTOS
+// ==========================================
+
+function agregarProyecto(){
+ const nombre=$("proyectoNombre").value.trim();
+ const descripcion=$("proyectoDescripcion").value.trim();
+ if(!nombre)return alert("Escribe el nombre del proyecto.");
+ proyectos.push({id:Date.now(),nombre,descripcion});
+ $("proyectoNombre").value="";
+ $("proyectoDescripcion").value="";
+ persistir();
+}
+
+function eliminarProyecto(id){
+ if(!confirm("¿Eliminar este proyecto?"))return;
+ proyectos=proyectos.filter(p=>p.id!==id);
+ persistir();
+}
+
+function renderProyectos(){
+ $("listaProyectos").innerHTML=proyectos.length?proyectos.map(p=>`
+  <div class="notification-item">
+   <h3>${escapar(p.nombre)}</h3>
+   <p>${escapar(p.descripcion||"Sin descripción")}</p>
+   <button class="btn danger" onclick="eliminarProyecto(${p.id})">Eliminar</button>
+  </div>`).join(""):'<p class="empty">Todavía no hay proyectos.</p>';
+}
+
+// ==========================================
+// PRODUCTOS E INVENTARIO
+// ==========================================
+
+function guardarProducto(){
+ const codigo=$("prodCodigo").value.trim();
+ const nombre=$("prodNombre").value.trim();
+ const categoria=$("prodCategoria").value.trim();
+ const imagen=$("prodImagen")?.value.trim()||"";
+ const costo=Number($("prodCosto").value);
+ const precio=Number($("prodPrecio").value);
+ const stock=Number($("prodStock").value);
+ const minimo=Number($("prodMinimo").value);
+
+ if(!codigo||!nombre)return alert("Completa el código y nombre.");
+ if(productos.some(p=>p.codigo===codigo))return alert("Ese código ya existe.");
+ if(costo<0||precio<0||stock<0||minimo<0)return alert("Los valores no pueden ser negativos.");
+
+ productos.push({codigo,nombre,categoria,imagen,costo,precio,stock,minimo});
+ ["prodCodigo","prodNombre","prodCategoria","prodImagen","prodCosto","prodPrecio"].forEach(id=>{if($(id))$(id).value="";});
+ $("prodStock").value=0;
+ $("prodMinimo").value=5;
+ persistir();
+}
+
+function eliminarProducto(codigo){
+ if(!confirm("¿Eliminar este producto?"))return;
+ productos=productos.filter(p=>p.codigo!==codigo);
+ carrito=carrito.filter(x=>x.codigo!==codigo);
+ persistir();
+}
+
+function renderProductos(){
+ $("listaProductos").innerHTML=productos.length?productos.map(p=>`
+  <tr>
+   <td>${escapar(p.codigo)}</td>
+   <td>${escapar(p.nombre)}</td>
+   <td>${dinero(p.costo)}</td>
+   <td>${dinero(p.precio)}</td>
+   <td>${p.stock}${p.stock<=p.minimo?' <span class="badge">Stock bajo</span>':""}</td>
+   <td><button class="btn danger" onclick="eliminarProducto('${encodeURIComponent(p.codigo)}')">Eliminar</button></td>
+  </tr>`).join(""):'<tr><td colspan="6" class="empty">No hay productos registrados.</td></tr>';
+}
+
+  
+// ==========================================
+// CLIENTES
+// ==========================================
+
+function guardarCliente(){
+ const nombre=$("clienteNombre").value.trim();
+ const telefono=$("clienteTelefono").value.trim();
+ const correo=$("clienteCorreo").value.trim();
+ const identificacion=$("clienteId").value.trim();
+
+ if(!nombre)return alert("Escribe el nombre del cliente.");
+
+ clientes.push({id:Date.now(),nombre,telefono,correo,identificacion});
+
+ ["clienteNombre","clienteTelefono","clienteCorreo","clienteId"].forEach(id=>$(id).value="");
+ persistir();
+}
+
+function eliminarCliente(id){
+ if(!confirm("¿Eliminar este cliente?"))return;
+ clientes=clientes.filter(c=>c.id!==id);
+ persistir();
+}
+
+function renderClientes(){
+ $("listaClientes").innerHTML=clientes.length?clientes.map(c=>`
+  <div class="notification-item">
+   <h3>${escapar(c.nombre)}</h3>
+   <p>Teléfono: ${escapar(c.telefono||"No registrado")}</p>
+   <p>Correo: ${escapar(c.correo||"No registrado")}</p>
+   <p>Identificación: ${escapar(c.identificacion||"No registrada")}</p>
+   <button class="btn danger" onclick="eliminarCliente(${c.id})">Eliminar</button>
+  </div>`).join(""):'<p class="empty">No hay clientes registrados.</p>';
+}
+
+// ==========================================
+// MOVIMIENTOS DE INVENTARIO
+// ==========================================
+
+function guardarMovimiento(){
+ const codigo=$("movProducto").value;
+ const tipo=$("movTipo").value;
+ const cantidad=Number($("movCantidad").value);
+ const detalle=$("movDetalle").value.trim();
+
+ const p=productos.find(x=>x.codigo===codigo);
+
+ if(!p)return alert("Selecciona un producto.");
+ if(!Number.isInteger(cantidad)||cantidad<=0)return alert("Introduce una cantidad válida.");
+
+ if(tipo==="Salida"&&cantidad>p.stock){
+  return alert("No hay suficiente stock.");
+ }
+
+ if(tipo==="Entrada")p.stock+=cantidad;
+ else p.stock-=cantidad;
+
+ movimientos.push({
+  id:Date.now(),
+  fecha:fecha(),
+  producto:p.nombre,
+  codigo:p.codigo,
+  tipo,
+  cantidad,
+  detalle
+ });
+
+ $("movCantidad").value=1;
+ $("movDetalle").value="";
+ persistir();
+}
+
+function renderMovimientos(){
+ $("listaMovimientos").innerHTML=movimientos.length?`
+  <div class="table-wrap"><table>
+   <thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Detalle</th></tr></thead>
+   <tbody>${[...movimientos].reverse().map(m=>`
+    <tr>
+     <td>${escapar(m.fecha)}</td>
+     <td>${escapar(m.producto)}</td>
+     <td>${escapar(m.tipo)}</td>
+     <td>${m.cantidad}</td>
+     <td>${escapar(m.detalle||"-")}</td>
+    </tr>`).join("")}</tbody>
+  </table></div>`:'<p class="empty">No hay movimientos registrados.</p>';
+}
+
+// ==========================================
+// CARRITO DE VENTAS
+// ==========================================
+
+function agregarAlCarrito(){
+ const codigo=$("ventaProducto").value;
+ const cantidad=Number($("ventaCantidad").value);
+ const p=productos.find(x=>x.codigo===codigo);
+
+ if(!p)return alert("Primero registra un producto.");
+ if(!Number.isInteger(cantidad)||cantidad<=0)return alert("Introduce una cantidad válida.");
+
+ const existente=carrito.find(x=>x.codigo===codigo);
+ const total=(existente?.cantidad||0)+cantidad;
+
+ if(total>p.stock)return alert("No hay suficiente stock.");
+
+ if(existente)existente.cantidad+=cantidad;
+ else carrito.push({
+  codigo:p.codigo,
+  nombre:p.nombre,
+  precio:p.precio,
+  costo:p.costo,
+  cantidad
+ });
+
+ $("ventaCantidad").value=1;
+ renderCarrito();
+}
+
+function quitarDelCarrito(indice){
+ carrito.splice(indice,1);
+ renderCarrito();
+}
+
+function vaciarCarrito(){
+ carrito=[];
+ renderCarrito();
+}
+
+function renderCarrito(){
+ $("carrito").innerHTML="";
+
+ carrito.forEach((x,i)=>{
+  const tr=document.createElement("tr");
+
+  [x.nombre,x.cantidad,dinero(x.precio),dinero(x.precio*x.cantidad)].forEach(v=>{
+   const td=document.createElement("td");
+   td.textContent=v;
+   tr.appendChild(td);
+  });
+
+  const td=document.createElement("td");
+  const boton=document.createElement("button");
+  boton.className="btn danger";
+  boton.textContent="Quitar";
+  boton.onclick=()=>quitarDelCarrito(i);
+  td.appendChild(boton);
+  tr.appendChild(td);
+
+  $("carrito").appendChild(tr);
+ });
+
+ const subtotal=carrito.reduce((s,x)=>s+x.precio*x.cantidad,0);
+ const impuesto=Math.max(0,Number($("impuestoVenta").value)||0);
+ const total=subtotal+(subtotal*impuesto/100);
+
+ $("totalCarrito").textContent="Total: "+dinero(total);
+}
+
+// ==========================================
+// REGISTRAR VENTA
+// ==========================================
+
+function finalizarVenta(){
+ if(!carrito.length)return alert("El carrito está vacío.");
+
+ for(const x of carrito){
+  const p=productos.find(p=>p.codigo===x.codigo);
+  if(!p||p.stock<x.cantidad){
+   return alert("El stock de "+x.nombre+" ya no es suficiente.");
+  }
+ }
+
+ const cliente=$("ventaCliente").value||"Público general";
+ const subtotal=carrito.reduce((s,x)=>s+x.precio*x.cantidad,0);
+ const porcentaje=Math.max(0,Number($("impuestoVenta").value)||0);
+ const impuesto=subtotal*porcentaje/100;
+ const total=subtotal+impuesto;
+ const costo=carrito.reduce((s,x)=>s+x.costo*x.cantidad,0);
+
+ const numero="V-"+Date.now();
+
+ const venta={
+  numero,
+  fecha:fecha(),
+  cliente,
+  items:carrito.map(x=>({...x})),
+  subtotal,
+  porcentaje,
+  impuesto,
+  total,
+  costo,
+  ganancia:subtotal-costo,
+  estado:"Completada"
+ };
+
+ carrito.forEach(x=>{
+  const p=productos.find(p=>p.codigo===x.codigo);
+  p.stock-=x.cantidad;
+
+  movimientos.push({
+   id:Date.now()+Math.random(),
+   fecha:fecha(),
+   producto:p.nombre,
+   codigo:p.codigo,
+   tipo:"Salida",
+   cantidad:x.cantidad,
+   detalle:"Venta "+numero
+  });
+ });
+
+ ventas.push(venta);
+ carrito=[];
+ $("impuestoVenta").value=0;
+
+ persistir();
+
+ alert("¡Venta registrada correctamente!\nNúmero: "+numero+"\nTotal: "+dinero(total));
+}
+
+// ==========================================
+// HISTORIAL DE VENTAS
+// ==========================================
+
+function renderVentas(){
+ const filas=ventas.slice().reverse();
+
+ $("listaVentas").innerHTML=filas.length?`
+  <div class="table-wrap"><table>
+   <thead><tr><th>Número</th><th>Fecha</th><th>Cliente</th><th>Total</th><th>Ganancia</th><th>Estado</th></tr></thead>
+   <tbody>${filas.map(v=>`
+    <tr>
+     <td>${escapar(v.numero)}</td>
+     <td>${escapar(v.fecha)}</td>
+     <td>${escapar(v.cliente)}</td>
+     <td>${dinero(v.total)}</td>
+     <td>${dinero(v.ganancia)}</td>
+     <td>${escapar(v.estado)}</td>
+    </tr>`).join("")}</tbody>
+  </table></div>`:'<p class="empty">Todavía no hay ventas.</p>';
+
+ const ingresos=ventas.reduce((s,v)=>s+Number(v.total||0),0);
+ const costos=ventas.reduce((s,v)=>s+Number(v.costo||0),0);
+ const ganancias=ventas.reduce((s,v)=>s+Number(v.ganancia||0),0);
+
+ $("resVentas").textContent=dinero(ingresos);
+ $("resGanancias").textContent=dinero(ganancias);
+ $("resProductos").textContent=productos.length;
+ $("resStock").textContent=productos.reduce((s,p)=>s+Number(p.stock||0),0);
+
+ $("ganIngresos").textContent=dinero(ingresos);
+ $("ganCostos").textContent=dinero(costos);
+ $("ganTotal").textContent=dinero(ganancias);
+
+ $("ultimasVentas").innerHTML=filas.slice(0,5).map(v=>
+  `<p>${escapar(v.numero)} · ${escapar(v.cliente)} · <strong>${dinero(v.total)}</strong></p>`
+ ).join("")||'<p class="empty">No hay ventas recientes.</p>';
+
+ $("alertaStock").innerHTML=productos.filter(p=>p.stock<=p.minimo).map(p=>
+  `<p>⚠️ ${escapar(p.nombre)}: quedan ${p.stock} unidades.</p>`
+ ).join("")||'<p class="muted">Todos los productos tienen stock suficiente.</p>';
+}
+
+  
+// ==========================================
+// FINANZAS Y GASTOS
+// ==========================================
+
+function guardarGasto(){
+ const concepto=$("gastoConcepto").value.trim();
+ const categoria=$("gastoCategoria").value;
+ const valor=Number($("gastoValor").value);
+
+ if(!concepto)return alert("Escribe el concepto del gasto.");
+ if(!Number.isFinite(valor)||valor<=0)return alert("Introduce un valor válido.");
+
+ gastos.push({
+  id:Date.now(),
+  concepto,
+  categoria,
+  valor,
+  fecha:fecha()
+ });
+
+ $("gastoConcepto").value="";
+ $("gastoValor").value="";
+ persistir();
+}
+
+function eliminarGasto(id){
+ if(!confirm("¿Eliminar este gasto?"))return;
+ gastos=gastos.filter(g=>g.id!==id);
+ persistir();
+}
+
+function renderFinanzas(){
+ const ingresos=ventas.reduce((s,v)=>s+Number(v.total||0),0);
+ const totalGastos=gastos.reduce((s,g)=>s+Number(g.valor||0),0);
+ const costos=ventas.reduce((s,v)=>s+Number(v.costo||0),0);
+ const neto=ingresos-costos-totalGastos;
+
+ $("finIngresos").textContent=dinero(ingresos);
+ $("finGastos").textContent=dinero(totalGastos);
+ $("finNeto").textContent=dinero(neto);
+
+ $("listaGastos").innerHTML=gastos.length?`
+  <div class="table-wrap"><table>
+   <thead><tr><th>Concepto</th><th>Categoría</th><th>Valor</th><th>Fecha</th><th>Acción</th></tr></thead>
+   <tbody>${gastos.slice().reverse().map(g=>`
+    <tr>
+     <td>${escapar(g.concepto)}</td>
+     <td>${escapar(g.categoria)}</td>
+     <td>${dinero(g.valor)}</td>
+     <td>${escapar(g.fecha)}</td>
+     <td><button class="btn danger" onclick="eliminarGasto(${g.id})">Eliminar</button></td>
+    </tr>`).join("")}</tbody>
+  </table></div>`:'<p class="empty">No hay gastos registrados.</p>';
+}
+
+// ==========================================
+// ESTADÍSTICAS AVANZADAS
+// ==========================================
+
+function renderEstadisticas(){
+ const ingresos=ventas.reduce((s,v)=>s+Number(v.total||0),0);
+ const ganancias=ventas.reduce((s,v)=>s+Number(v.ganancia||0),0);
+ const unidades=ventas.reduce((s,v)=>s+(v.items||[]).reduce((a,x)=>a+Number(x.cantidad||0),0),0);
+
+ $("estadIngresos").textContent=dinero(ingresos);
+ $("estadGanancias").textContent=dinero(ganancias);
+ $("estadUnidades").textContent=unidades;
+ $("estadProductos").textContent=productos.length;
+
+ const meses={};
+ ventas.forEach(v=>{
+  const d=new Date(v.fecha);
+  const clave=Number.isNaN(d.getTime())?"Fecha anterior":d.toLocaleDateString("es-EC",{month:"short",year:"numeric"});
+  meses[clave]=(meses[clave]||0)+Number(v.total||0);
+ });
+
+ $("graficoVentas").innerHTML=Object.keys(meses).length?
+  Object.entries(meses).map(([mes,total])=>`
+   <div style="margin:12px 0">
+    <strong>${escapar(mes)} · ${dinero(total)}</strong>
+    <div style="background:#e2e8f0;border-radius:8px;height:13px;overflow:hidden">
+     <div style="height:13px;background:#2563eb;width:${Math.max(2,total/Math.max(...Object.values(meses))*100)}%;border-radius:8px"></div>
+    </div>
+   </div>`).join("")
+  :'<p class="empty">Todavía no hay ventas para mostrar.</p>';
+
+ const top={};
+ ventas.forEach(v=>(v.items||[]).forEach(x=>{
+  top[x.nombre]=(top[x.nombre]||0)+Number(x.cantidad||0);
+ }));
+
+ const ranking=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+ $("productosTop").innerHTML=ranking.length?
+  ranking.map(([nombre,cantidad],i=>`
+   <p><strong>${i+1}. ${escapar(nombre)}</strong> · ${cantidad} unidades</p>`
+  )).join("")
+  :'<p class="empty">Todavía no hay productos vendidos.</p>';
+}
+
+// ==========================================
+// NOTIFICACIONES
+// ==========================================
+
+function crearNotificacion(titulo,mensaje,tipo="info"){
+ notificaciones.push({
+  id:Date.now()+Math.random(),
+  titulo,
+  mensaje,
+  tipo,
+  fecha:fecha(),
+  leida:false
+ });
+ guardar("dp_notificaciones",notificaciones);
+ actualizarContadorNotificaciones();
+ renderNotificaciones();
+}
+
+function crearNotificacionManual(){
+ const titulo=$("notifTitulo").value.trim();
+ const mensaje=$("notifMensaje").value.trim();
+ const tipo=$("notifTipo").value;
+
+ if(!titulo||!mensaje)return alert("Completa el título y el mensaje.");
+
+ crearNotificacion(titulo,mensaje,tipo);
+
+ $("notifTitulo").value="";
+ $("notifMensaje").value="";
+}
+
+function renderNotificaciones(){
+ const filtro=$("filtroNotif")?.value||"todas";
+ let lista=notificaciones.slice().reverse();
+
+ if(filtro==="no")lista=lista.filter(n=>!n.leida);
+ if(filtro==="si")lista=lista.filter(n=>n.leida);
+
+ $("listaNotificaciones").innerHTML=lista.length?lista.map(n=>`
+  <div class="notification-item ${n.leida?"":"unread"}">
+   <strong>${escapar(n.titulo)}</strong>
+   <p>${escapar(n.mensaje)}</p>
+   <small class="muted">${escapar(n.fecha)}</small>
+   <div class="actions">
+    ${!n.leida?`<button class="btn secondary" onclick="marcarLeida('${n.id}')">Marcar leída</button>`:""}
+    <button class="btn danger" onclick="eliminarNotificacion('${n.id}')">Eliminar</button>
+   </div>
+  </div>`).join(""):'<p class="empty">No hay notificaciones.</p>';
+ actualizarContadorNotificaciones();
+}
+
+function marcarLeida(id){
+ const n=notificaciones.find(x=>String(x.id)===String(id));
+ if(n)n.leida=true;
+ guardar("dp_notificaciones",notificaciones);
+ renderNotificaciones();
+}
+
+function marcarTodasLeidas(){
+ notificaciones.forEach(n=>n.leida=true);
+ guardar("dp_notificaciones",notificaciones);
+ renderNotificaciones();
+}
+
+function eliminarNotificacion(id){
+ notificaciones=notificaciones.filter(n=>String(n.id)!==String(id));
+ guardar("dp_notificaciones",notificaciones);
+ renderNotificaciones();
+}
+
+function actualizarContadorNotificaciones(){
+ const total=notificaciones.filter(n=>!n.leida).length;
+ $("contadorNotificaciones").textContent=total?"("+total+")":"";
+}
+
+// Conservar el nombre usado por el botón del formulario.
+function crearNotificacionBoton(){
+ crearNotificacionManual();
+}
+
+// ==========================================
+// RESERVACIONES
+// ==========================================
+
+function actualizarCampoReserva(){
+ const tipo=$("resTipo").value;
+ const etiquetas={
+  "Restaurante":"Mesa o área",
+  "Hotel":"Habitación",
+  "Salón":"Servicio solicitado",
+  "Cita profesional":"Motivo de la cita",
+  "Evento":"Nombre del evento",
+  "Otro":"Detalles"
+ };
+ $("resDetalleLabel").textContent=etiquetas[tipo]||"Detalles";
+}
+
+function limpiarFormularioReserva(){
+ $("resId").value="";
+ $("resCliente").value="";
+ $("resTelefono").value="";
+ $("resTipo").value="Restaurante";
+ $("resDetalle").value="";
+ $("resFecha").value="";
+ $("resHora").value="";
+ $("resPersonas").value=1;
+ $("resEstado").value="Pendiente";
+ $("resNotas").value="";
+ $("tituloFormularioReserva").textContent="Nueva reservación";
+ actualizarCampoReserva();
+}
+
+function guardarReserva(){
+ const id=$("resId").value;
+ const cliente=$("resCliente").value.trim();
+ const telefono=$("resTelefono").value.trim();
+ const tipo=$("resTipo").value;
+ const detalle=$("resDetalle").value.trim();
+ const fechaR=$("resFecha").value;
+ const hora=$("resHora").value;
+ const personas=Number($("resPersonas").value);
+ const estado=$("resEstado").value;
+ const notas=$("resNotas").value.trim();
+
+ if(!cliente||!fechaR||!hora)return alert("Completa el cliente, la fecha y la hora.");
+ if(!Number.isInteger(personas)||personas<1)return alert("Introduce una cantidad válida de personas.");
+
+ const datos={cliente,telefono,tipo,detalle,fecha:fechaR,hora,personas,estado,notas};
+
+ if(id){
+  const indice=reservaciones.findIndex(r=>String(r.id)===String(id));
+  if(indice>=0)reservaciones[indice]={...reservaciones[indice],...datos};
+ }else{
+  reservaciones.push({id:Date.now(),...datos});
+ }
+
+ limpiarFormularioReserva();
+ persistir();
+}
+
+function editarReserva(id){
+ const r=reservaciones.find(x=>String(x.id)===String(id));
+ if(!r)return;
+
+ $("resId").value=r.id;
+ $("resCliente").value=r.cliente;
+ $("resTelefono").value=r.telefono||"";
+ $("resTipo").value=r.tipo;
+ actualizarCampoReserva();
+ $("resDetalle").value=r.detalle||"";
+ $("resFecha").value=r.fecha;
+ $("resHora").value=r.hora;
+ $("resPersonas").value=r.personas||1;
+ $("resEstado").value=r.estado;
+ $("resNotas").value=r.notas||"";
+ $("tituloFormularioReserva").textContent="Editar reservación";
+
+ $("reservaciones").scrollIntoView({behavior:"smooth"});
+}
+
+function cambiarEstadoReserva(id,estado){
+ const r=reservaciones.find(x=>String(x.id)===String(id));
+ if(!r)return;
+ r.estado=estado;
+ persistir();
+}
+
+function eliminarReserva(id){
+ if(!confirm("¿Eliminar esta reservación?"))return;
+ reservaciones=reservaciones.filter(r=>String(r.id)!==String(id));
+ persistir();
+}
+
+function renderReservaciones(){
+ const buscar=($("buscarReservas")?.value||"").toLowerCase();
+ const hoy=new Date().toISOString().slice(0,10);
+
+ const proximas=reservaciones.filter(r=>r.fecha>=hoy&&r.estado!=="Cancelada"&&r.estado!=="Completada");
+ const pendientes=reservaciones.filter(r=>r.estado==="Pendiente");
+ const confirmadas=reservaciones.filter(r=>r.estado==="Confirmada");
+
+ $("resTotalProximas").textContent=proximas.length;
+ $("resTotalPendientes").textContent=pendientes.length;
+ $("resTotalConfirmadas").textContent=confirmadas.length;
+
+ const lista=reservaciones.filter(r=>
+  [r.cliente,r.telefono,r.tipo,r.detalle].join(" ").toLowerCase().includes(buscar)
+ ).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+
+ $("listaReservaciones").innerHTML=lista.length?lista.map(r=>`
+  <div class="notification-item">
+   <h3>${escapar(r.cliente)}</h3>
+   <p><strong>${escapar(r.tipo)}</strong> · ${escapar(r.detalle||"Sin detalle")}</p>
+   <p>Fecha: ${escapar(r.fecha)} · Hora: ${escapar(r.hora)}</p>
+   <p>Teléfono: ${escapar(r.telefono||"No registrado")} · Personas: ${r.personas||1}</p>
+   <p>Notas: ${escapar(r.notas||"Sin notas")}</p>
+   <span class="tag">${escapar(r.estado)}</span>
+   <div class="actions">
+    <button class="btn secondary" onclick="editarReserva('${r.id}')">Editar</button>
+    <select onchange="cambiarEstadoReserva('${r.id}',this.value)">
+     ${["Pendiente","Confirmada","Completada","Cancelada"].map(e=>`<option value="${e}" ${r.estado===e?"selected":""}>${e}</option>`).join("")}
+    </select>
+    <button class="btn danger" onclick="eliminarReserva('${r.id}')">Eliminar</button>
+   </div>
+  </div>`).join(""):'<p class="empty">No hay reservaciones registradas.</p>';
+}
+
+  
+// ==========================================
+// AUTOMATIZACIONES
+// ==========================================
+
+function guardarReglasAuto(){
+ reglasAuto={
+  stock:$("autoStock").checked,
+  tareas:$("autoTareas").checked,
+  gastos:$("autoGastos").checked,
+  reservas:$("autoReservas").checked
+ };
+ guardar("dp_automatizaciones",reglasAuto);
+ revisarAutomatizaciones();
+ renderAutomatizaciones();
+}
+
+function renderAutomatizaciones(){
+ if(!$("autoStock"))return;
+
+ $("autoStock").checked=reglasAuto.stock;
+ $("autoTareas").checked=reglasAuto.tareas;
+ $("autoGastos").checked=reglasAuto.gastos;
+ $("autoReservas").checked=reglasAuto.reservas;
+
+ $("estadoAutomatizaciones").innerHTML=`
+  <p>Stock bajo: ${reglasAuto.stock?"Activado":"Desactivado"}</p>
+  <p>Recordatorios de tareas: ${reglasAuto.tareas?"Activado":"Desactivado"}</p>
+  <p>Avisos de gastos: ${reglasAuto.gastos?"Activado":"Desactivado"}</p>
+  <p>Recordatorios de reservaciones: ${reglasAuto.reservas?"Activado":"Desactivado"}</p>
+ `;
+}
+
+function enviarAutoUnaVez(clave,titulo,mensaje){
+ if(eventosAuto.includes(clave))return;
+
+ eventosAuto.push(clave);
+ crearNotificacion(titulo,mensaje,"alerta");
+ guardar("dp_auto_eventos",eventosAuto);
+}
+
+function revisarAutomatizaciones(){
+ const hoy=new Date();
+ const hoyTexto=hoy.toISOString().slice(0,10);
+
+ if(reglasAuto.stock){
+  productos.forEach(p=>{
+   if(Number(p.stock)<=Number(p.minimo)){
+    enviarAutoUnaVez(
+     "stock_"+p.codigo+"_"+hoyTexto,
+     "Stock bajo",
+     "El producto "+p.nombre+" tiene "+p.stock+" unidades disponibles."
+    );
+   }
+  });
+ }
+
+ if(reglasAuto.tareas){
+  tareas.forEach(t=>{
+   if(!t.completada&&t.fecha&&t.fecha<=hoyTexto){
+    enviarAutoUnaVez(
+     "tarea_"+t.id,
+     "Tarea pendiente",
+     "La tarea "+t.texto+" está pendiente o vencida."
+    );
+   }
+  });
+ }
+
+ if(reglasAuto.reservas){
+  reservaciones.forEach(r=>{
+   if(r.estado==="Cancelada"||r.estado==="Completada")return;
+
+   const momento=new Date(r.fecha+"T"+r.hora);
+   const diferencia=momento.getTime()-hoy.getTime();
+
+   if(diferencia>=0&&diferencia<=86400000){
+    enviarAutoUnaVez(
+     "reserva_"+r.id,
+     "Próxima reservación",
+     "Recuerda la reservación de "+r.cliente+" para "+r.fecha+" a las "+r.hora+"."
+    );
+   }
+  });
+ }
+
+ guardar("dp_auto_eventos",eventosAuto);
+}
+
+// ==========================================
+// ASISTENTE LOCAL
+// ==========================================
+
+function preguntaRapida(texto){
+ $("chatPregunta").value=texto;
+ preguntarAsistente();
+}
+
+function agregarMensajeIA(tipo,etiqueta,texto){
+ const caja=document.createElement("div");
+ caja.className="ai-message "+tipo;
+ const titulo=document.createElement("strong");
+ titulo.textContent=etiqueta;
+ const cuerpo=document.createElement("div");
+ cuerpo.textContent=texto;
+ caja.append(titulo,cuerpo);
+ $("chatMensajes").appendChild(caja);
+ $("chatMensajes").scrollTop=$("chatMensajes").scrollHeight;
+}
+
+function preguntarAsistente(){
+ const pregunta=$("chatPregunta").value.trim();
+ if(!pregunta)return;
+ const q=pregunta.toLowerCase();
+ let respuesta="Puedo consultar ventas, ganancias, gastos, inventario, productos, tareas, reservaciones y proyectos. Prueba con una de las consultas sugeridas.";
+ const ingresos=ventas.reduce((s,v)=>s+Number(v.total||0),0);
+ const costoVentas=ventas.reduce((s,v)=>s+Number(v.costo||0),0);
+ const ganancias=ventas.reduce((s,v)=>s+Number(v.ganancia??(Number(v.subtotal||0)-Number(v.costo||0)),0),0);
+ const totalGastos=gastos.reduce((s,g)=>s+Number(g.valor||0),0);
+ const gananciaNeta=ingresos-costoVentas-totalGastos;
+ const bajo=productos.filter(p=>Number(p.stock||0)<=Number(p.minimo||0));
+
+ if(q.includes("ganancia")||q.includes("gané")||q.includes("gane")||q.includes("neto")){
+  respuesta="Tus ventas suman "+dinero(ingresos)+". La ganancia estimada de los productos vendidos es "+dinero(ganancias)+". Después de restar los gastos registrados y los costos de venta, el resultado neto estimado es "+dinero(gananciaNeta)+".";
+ }else if(q.includes("venta")||q.includes("vendido")||q.includes("ingreso")){
+  respuesta="Has registrado "+ventas.length+" ventas por un total de "+dinero(ingresos)+".";
+ }else if(q.includes("gasto")){
+  respuesta="Has registrado "+gastos.length+" gastos por un total de "+dinero(totalGastos)+".";
+ }else if(q.includes("stock")||q.includes("inventario")||q.includes("producto")){
+  respuesta="Tienes "+productos.length+" productos registrados y "+bajo.length+" con stock igual o inferior al mínimo.";
+  if(bajo.length)respuesta+=" Revisa: "+bajo.map(p=>p.nombre+" ("+p.stock+" unidades)").join(", ")+".";
+ }else if(q.includes("tarea")){
+  const pendientes=tareas.filter(t=>!t.completada);
+  respuesta="Tienes "+pendientes.length+" tareas pendientes de un total de "+tareas.length+".";
+ }else if(q.includes("reserv")){
+  respuesta="Tienes "+reservaciones.length+" reservaciones registradas; "+reservaciones.filter(r=>r.estado==="Pendiente").length+" están pendientes.";
+ }else if(q.includes("proyecto")){
+  respuesta="Actualmente tienes "+proyectos.length+" proyectos registrados.";
+ }else if(q.includes("más vendido")||q.includes("mas vendido")){
+  const ranking={};
+  ventas.forEach(v=>(v.items||[]).forEach(x=>ranking[x.nombre]=(ranking[x.nombre]||0)+Number(x.cantidad||0)));
+  const top=Object.entries(ranking).sort((a,b)=>b[1]-a[1])[0];
+  respuesta=top?"El producto más vendido registrado es "+top[0]+", con "+top[1]+" unidades.":"Todavía no hay productos vendidos registrados.";
+ }
+ agregarMensajeIA("user","Tú",pregunta);
+ agregarMensajeIA("bot","DeskPilot",respuesta);
+ $("chatPregunta").value="";
+}
+
+// ==========================================
+// CONFIGURACIÓN DEL NEGOCIO
+// ==========================================
+
+function guardarConfiguracion(){
+ const nombre=$("configNombre").value.trim();
+
+ if(!nombre)return alert("Escribe el nombre del negocio.");
+
+ guardar("dp_nombre_negocio",nombre);
+ $("nombreHeader").textContent=nombre;
+ alert("Configuración guardada.");
+}
+
+// ==========================================
+// COPIAS DE SEGURIDAD
+// ==========================================
+
+function exportarDatos(){
+ const datos={
+  version:1,
+  fecha:fecha(),
+  productos,
+  clientes,
+  ventas,
+  tareas,
+  proyectos,
+  movimientos,
+  archivos,
+  notificaciones,
+  gastos,
+  reservaciones,
+  reglasAuto,
+  eventosAuto,
+  pedidosKiosk,
+  configKiosk,
+  nombreNegocio:localStorage.getItem("dp_nombre_negocio")||"Mi negocio"
+ };
+
+ const archivo=new Blob(
+  [JSON.stringify(datos,null,2)],
+  {type:"application/json"}
+ );
+
+ const url=URL.createObjectURL(archivo);
+ const enlace=document.createElement("a");
+
+ enlace.href=url;
+ enlace.download="DeskPilot_Backup_"+new Date().toISOString().slice(0,10)+".json";
+ enlace.click();
+
+ URL.revokeObjectURL(url);
+}
+
+function importarDatos(){
+ const archivo=$("importarArchivo").files[0];
+
+ if(!archivo)return alert("Selecciona primero una copia de seguridad.");
+
+ const lector=new FileReader();
+
+ lector.onload=()=>{
+  try{
+   const datos=JSON.parse(lector.result);
+
+   if(!datos||typeof datos!=="object"||Array.isArray(datos)){
+    throw new Error("Archivo no válido");
+   }
+
+   if(!confirm("Esto reemplazará los datos actuales. ¿Deseas continuar?"))return;
+
+   productos=Array.isArray(datos.productos)?datos.productos:[];
+   clientes=Array.isArray(datos.clientes)?datos.clientes:[];
+   ventas=Array.isArray(datos.ventas)?datos.ventas:[];
+   tareas=Array.isArray(datos.tareas)?datos.tareas:[];
+   proyectos=Array.isArray(datos.proyectos)?datos.proyectos:[];
+   movimientos=Array.isArray(datos.movimientos)?datos.movimientos:[];
+   archivos=Array.isArray(datos.archivos)?datos.archivos:[];
+   notificaciones=Array.isArray(datos.notificaciones)?datos.notificaciones:[];
+   gastos=Array.isArray(datos.gastos)?datos.gastos:[];
+   reservaciones=Array.isArray(datos.reservaciones)?datos.reservaciones:[];
+   reglasAuto=datos.reglasAuto&&typeof datos.reglasAuto==="object"?datos.reglasAuto:{stock:true,tareas:true,gastos:true,reservas:true};
+   eventosAuto=Array.isArray(datos.eventosAuto)?datos.eventosAuto:[];
+   pedidosKiosk=Array.isArray(datos.pedidosKiosk)?datos.pedidosKiosk:[];
+   configKiosk=datos.configKiosk&&typeof datos.configKiosk==="object"?datos.configKiosk:configKiosk;
+   guardar("dp_pedidos_kiosk",pedidosKiosk);
+   guardar("dp_config_kiosk",configKiosk);
+
+   guardar("dp_nombre_negocio",datos.nombreNegocio||"Mi negocio");
+
+   persistir();
+
+   $("configNombre").value=datos.nombreNegocio||"Mi negocio";
+   $("nombreHeader").textContent=datos.nombreNegocio||"Mi negocio";
+
+   alert("¡Copia de seguridad restaurada correctamente!");
+  }catch(error){
+   alert("No se pudo importar el archivo. Comprueba que sea una copia válida de DeskPilot.");
+  }
+ };
+
+ lector.readAsText(archivo);
+}
+
+// ==========================================
+// SEGURIDAD DE TEXTO
+// ==========================================
+
+function escapar(valor){
+ return String(valor??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+
+// ==========================================
+// DESKPILOT KIOSK
+// ==========================================
+let pedidosKiosk=leer("dp_pedidos_kiosk",[]);
+let configKiosk=leer("dp_config_kiosk",{nombre:"Mi restaurante",bienvenida:"¡Bienvenido!",terminal:"KIOSK-01"});
+let carritoKiosk=[];
+
+document.querySelectorAll(".kiosk-tabbtn").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll(".kiosk-tabbtn").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".kiosk-subscreen").forEach(x=>x.classList.remove("visible"));
+ b.classList.add("active");
+ const destino=$("kiosktab-"+b.dataset.kiosktab);
+ if(destino)destino.classList.add("visible");
+ renderKiosk();
+}));
+
+function renderKioskProductos(){
+ const categoria=$("kioskCategoria")?.value||"";
+ const lista=productos.filter(p=>Number(p.stock)>0&&(!categoria||(p.categoria||"Sin categoría")===categoria));
+ $("kioskProductos").innerHTML=lista.length?lista.map(p=>`
+  <div class="kiosk-product">
+   ${p.imagen?`<img src="${escapar(p.imagen)}" alt="${escapar(p.nombre)}" onerror="this.style.display='none'">`:'<div class="placeholder">🍽️</div>'}
+   <h4>${escapar(p.nombre)}</h4><p class="muted">${escapar(p.categoria||"Sin categoría")}</p>
+   <strong>${dinero(p.precio)}</strong><p class="muted">Disponibles: ${Number(p.stock)}</p>
+   <button class="btn" onclick="agregarKiosk('${encodeURIComponent(p.codigo)}')">Agregar</button>
+  </div>`).join(""):'<p class="empty">No hay productos disponibles. Registra productos y stock en Facturación.</p>';
+}
+function agregarKiosk(codigoCodificado){
+ const codigo=decodeURIComponent(codigoCodificado),p=productos.find(x=>x.codigo===codigo);
+ if(!p||Number(p.stock)<=0)return alert("Este producto no está disponible.");
+ const item=carritoKiosk.find(x=>x.codigo===codigo),cantidad=(item?.cantidad||0)+1;
+ if(cantidad>Number(p.stock))return alert("No hay suficiente stock.");
+ if(item)item.cantidad++;else carritoKiosk.push({codigo:p.codigo,nombre:p.nombre,precio:Number(p.precio)||0,cantidad:1});
+ renderKioskCarrito();
+}
+function cambiarCantidadKiosk(codigoCodificado,cambio){
+ const codigo=decodeURIComponent(codigoCodificado),item=carritoKiosk.find(x=>x.codigo===codigo),p=productos.find(x=>x.codigo===codigo);
+ if(!item||!p)return;
+ const cantidad=item.cantidad+cambio;
+ if(cantidad<=0)carritoKiosk=carritoKiosk.filter(x=>x.codigo!==codigo);
+ else if(cantidad>Number(p.stock))return alert("No hay suficiente stock.");
+ else item.cantidad=cantidad;
+ renderKioskCarrito();
+}
+function renderKioskCarrito(){
+ const contenedor=$("kioskCarrito");if(!contenedor)return;
+ contenedor.innerHTML=carritoKiosk.length?carritoKiosk.map(x=>`
+  <div class="notification-item"><strong>${escapar(x.nombre)}</strong> · ${dinero(x.precio*x.cantidad)}
+   <div class="actions"><button class="btn secondary" onclick="cambiarCantidadKiosk('${encodeURIComponent(x.codigo)}',-1)">−</button><span style="padding:10px">${x.cantidad}</span><button class="btn secondary" onclick="cambiarCantidadKiosk('${encodeURIComponent(x.codigo)}',1)">+</button></div>
+  </div>`).join(""):'<p class="empty">Tu pedido está vacío.</p>';
+ $("kioskTotal").textContent="Total: "+dinero(carritoKiosk.reduce((s,x)=>s+x.precio*x.cantidad,0));
+}
+function vaciarKioskCarrito(){carritoKiosk=[];renderKioskCarrito();}
+function confirmarPedidoKiosk(){
+ if(!carritoKiosk.length)return alert("Agrega al menos un producto.");
+ if($("kioskPago").value==="tarjeta")return alert("El pago con tarjeta todavía no está conectado. Primero debemos integrar una pasarela segura. No introduzcas datos de tarjeta en esta versión.");
+ for(const item of carritoKiosk){const p=productos.find(x=>x.codigo===item.codigo);if(!p||Number(p.stock)<item.cantidad)return alert("El stock de "+item.nombre+" cambió. Actualiza el pedido.");}
+ const numero="K-"+String(Date.now()).slice(-8);
+ const pedido={id:Date.now(),numero,fecha:fecha(),terminal:$("kioskTerminal").value.trim()||configKiosk.terminal||"KIOSK-01",cliente:$("kioskNombreCliente").value.trim()||"Cliente de autoservicio",items:carritoKiosk.map(x=>({...x})),total:carritoKiosk.reduce((s,x)=>s+x.precio*x.cantidad,0),pago:"Efectivo en caja",estado:"Pendiente de pago"};
+ pedidosKiosk.push(pedido);guardar("dp_pedidos_kiosk",pedidosKiosk);vaciarKioskCarrito();$("kioskNombreCliente").value="";renderKiosk();
+ alert("Pedido "+numero+" creado. El cliente debe pagar en caja.");
+ document.querySelector('[data-kiosktab="pedidos"]')?.click();
+}
+function confirmarPagoKiosk(id){
+ const pedido=pedidosKiosk.find(x=>String(x.id)===String(id));if(!pedido||pedido.estado!=="Pendiente de pago")return;
+ for(const item of pedido.items){const p=productos.find(x=>x.codigo===item.codigo);if(!p||Number(p.stock)<item.cantidad)return alert("Stock insuficiente para "+item.nombre+". Revisa el inventario.");}
+ pedido.estado="En cocina";pedido.pagado=true;pedido.fechaPago=fecha();
+ const itemsVenta=pedido.items.map(item=>{const p=productos.find(x=>x.codigo===item.codigo);p.stock-=item.cantidad;movimientos.push({id:Date.now()+Math.random(),fecha:fecha(),producto:p.nombre,codigo:p.codigo,tipo:"Salida",cantidad:item.cantidad,detalle:"Pedido Kiosk "+pedido.numero});return {...item,costo:Number(p.costo)||0};});
+ const costo=itemsVenta.reduce((s,x)=>s+x.costo*x.cantidad,0);
+ ventas.push({numero:pedido.numero,fecha:fecha(),cliente:pedido.cliente,items:itemsVenta,subtotal:pedido.total,porcentaje:0,impuesto:0,total:pedido.total,costo,ganancia:pedido.total-costo,estado:"Pedido Kiosk"});
+ crearNotificacion("Nuevo pedido para cocina",pedido.numero+" está pagado y listo para preparar. Terminal: "+pedido.terminal,"exito");
+ guardar("dp_pedidos_kiosk",pedidosKiosk);persistir();renderKiosk();alert("Pago confirmado. Pedido enviado a cocina y registrado en Facturación.");
+}
+function marcarPedidoListo(id){const p=pedidosKiosk.find(x=>String(x.id)===String(id));if(!p||p.estado!=="En cocina")return;p.estado="Listo";p.fechaListo=fecha();guardar("dp_pedidos_kiosk",pedidosKiosk);crearNotificacion("Pedido listo",p.numero+" está listo para entregar.","info");renderKiosk();}
+function cancelarPedidoKiosk(id){const p=pedidosKiosk.find(x=>String(x.id)===String(id));if(!p||p.estado!=="Pendiente de pago")return alert("Solo puedes cancelar pedidos que aún no han sido pagados.");if(!confirm("¿Cancelar este pedido?"))return;p.estado="Cancelado";guardar("dp_pedidos_kiosk",pedidosKiosk);renderKiosk();}
+function tarjetaPedidoHTML(p){
+ const detalle=(p.items||[]).map(x=>`${escapar(x.nombre)} × ${x.cantidad}`).join(", ");
+ return `<div class="kiosk-order"><div class="grid"><div><h3>${escapar(p.numero)}</h3><span class="tag">${escapar(p.estado)}</span></div><div><strong>${dinero(p.total)}</strong><p class="muted">${escapar(p.fecha)} · ${escapar(p.terminal||"KIOSK")}</p></div></div>
+  <p><strong>Cliente:</strong> ${escapar(p.cliente)}</p><p>${detalle}</p><p><strong>Pago:</strong> ${escapar(p.pago||"Efectivo en caja")}</p><div class="actions">
+  ${p.estado==="Pendiente de pago"?`<button class="btn green" onclick="confirmarPagoKiosk('${p.id}')">Confirmar pago en caja</button><button class="btn danger" onclick="cancelarPedidoKiosk('${p.id}')">Cancelar</button>`:""}
+  ${p.estado==="En cocina"?`<button class="btn green" onclick="marcarPedidoListo('${p.id}')">Marcar como listo</button>`:""}</div></div>`;
+}
+function renderKiosk(){
+ if(!$("kioskProductos"))return;
+ const categorias=[...new Set(productos.map(p=>(p.categoria||"Sin categoría").trim()))];
+ const select=$("kioskCategoria"),anterior=select.value;
+ select.innerHTML='<option value="">Todas las categorías</option>'+categorias.map(c=>`<option value="${escapar(c)}">${escapar(c)}</option>`).join("");
+ if(categorias.includes(anterior))select.value=anterior;
+ renderKioskProductos();renderKioskCarrito();
+ const pendientes=pedidosKiosk.filter(p=>p.estado==="Pendiente de pago"),cocina=pedidosKiosk.filter(p=>p.estado==="En cocina"),listos=pedidosKiosk.filter(p=>p.estado==="Listo");
+ $("kioskPendientesPago").textContent=pendientes.length;$("kioskEnCocina").textContent=cocina.length;$("kioskListos").textContent=listos.length;
+ $("kioskListaPedidos").innerHTML=pedidosKiosk.length?pedidosKiosk.slice().reverse().map(tarjetaPedidoHTML).join(""):'<p class="empty">Todavía no hay pedidos.</p>';
+ $("kioskListaCocina").innerHTML=cocina.length?cocina.map(tarjetaPedidoHTML).join(""):'<p class="empty">No hay pedidos pendientes de preparación.</p>';
+ $("kioskNombreLocal").value=configKiosk.nombre||"Mi restaurante";$("kioskBienvenida").value=configKiosk.bienvenida||"¡Bienvenido!";$("kioskTerminalConfig").value=configKiosk.terminal||"KIOSK-01";
+ $("kioskTituloBienvenida").textContent=configKiosk.bienvenida||"¡Bienvenido!";
+ if(!$("kioskTerminal").value||$("kioskTerminal").value==="KIOSK-01")$("kioskTerminal").value=configKiosk.terminal||"KIOSK-01";
+}
+function guardarKioskConfig(){configKiosk={nombre:$("kioskNombreLocal").value.trim()||"Mi restaurante",bienvenida:$("kioskBienvenida").value.trim()||"¡Bienvenido!",terminal:$("kioskTerminalConfig").value.trim()||"KIOSK-01"};guardar("dp_config_kiosk",configKiosk);renderKiosk();alert("Configuración de DeskPilot Kiosk guardada.");}
+
+// ==========================================
+// CENTRO DE CUENTAS - ETAPA LOCAL (SIN AUTENTICACION)
+// ==========================================
+let perfilCuenta=leer("dp_cuenta_negocio",{});
+let equipoCuenta=leer("dp_equipo",[]);
+function renderCuentas(){
+ if($("cuentaNombreNegocio")){
+  $("cuentaNombreNegocio").value=perfilCuenta.negocio||localStorage.getItem("dp_nombre_negocio")||"";
+  $("cuentaPropietario").value=perfilCuenta.propietario||"";
+  $("cuentaCorreo").value=perfilCuenta.correo||"";
+  $("cuentaEstado").textContent=perfilCuenta.negocio?"Perfil guardado en este dispositivo.":"Perfil aún no configurado.";
+ }
+ renderEquipoCuenta();
+}
+function guardarPerfilCuenta(){
+ const negocio=$("cuentaNombreNegocio").value.trim();
+ const propietario=$("cuentaPropietario").value.trim();
+ const correo=$("cuentaCorreo").value.trim();
+ if(!negocio||!propietario){alert("Escribe el nombre del negocio y del administrador.");return;}
+ perfilCuenta={negocio,propietario,correo};
+ guardar("dp_cuenta_negocio",perfilCuenta);
+ localStorage.setItem("dp_nombre_negocio",negocio);
+ $("nombreHeader").textContent=negocio;
+ $("configNombre").value=negocio;
+ $("cuentaEstado").textContent="Perfil guardado correctamente en este dispositivo.";
+}
+function agregarIntegrante(){
+ const nombre=$("equipoNombre").value.trim();
+ const correo=$("equipoCorreo").value.trim();
+ const rol=$("equipoRol").value;
+ if(!nombre){alert("Escribe el nombre del integrante.");return;}
+ equipoCuenta.push({id:Date.now(),nombre,correo,rol});
+ guardar("dp_equipo",equipoCuenta);
+ $("equipoNombre").value="";$("equipoCorreo").value="";
+ renderEquipoCuenta();
+}
+function eliminarIntegrante(id){
+ equipoCuenta=equipoCuenta.filter(x=>x.id!==id);
+ guardar("dp_equipo",equipoCuenta);renderEquipoCuenta();
+}
+function renderEquipoCuenta(){
+ const contenedor=$("listaEquipo");if(!contenedor)return;
+ if(!equipoCuenta.length){contenedor.innerHTML='<p class="empty">Todavía no hay integrantes registrados.</p>';return;}
+ contenedor.innerHTML=equipoCuenta.map(x=>`<div class="account-role"><div><strong>${escaparHTML(x.nombre)}</strong><small>${escaparHTML(x.correo||"Sin correo")} · ${escaparHTML(x.rol)}</small></div><button class="btn danger" onclick="eliminarIntegrante(${Number(x.id)})">Quitar</button></div>`).join("");
+}
+function escaparHTML(valor){return String(valor??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+// ==========================================
+// INICIAR DESKPILOT AI
+// ==========================================
+
+function iniciarDeskPilot(){
+ renderCuentas();
+ const nombre=localStorage.getItem("dp_nombre_negocio")||"Mi negocio";
+
+ $("nombreHeader").textContent=nombre;
+ $("configNombre").value=nombre;
+
+ actualizarCampoReserva();
+ actualizarTodo();
+
+ revisarAutomatizaciones();
+}
+
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden)revisarAutomatizaciones();
+});
+
+iniciarDeskPilot();
+  
+
+// ===== SISTEMA DE RECORDATORIOS =====
+
+let recordatorios = leer("dp_recordatorios", []);
+
+function guardarRecordatorio() {
+ const titulo = $("recordatorioTitulo").value.trim();
+ const descripcion = $("recordatorioDescripcion").value.trim();
+ const fecha = $("recordatorioFecha").value;
+ const hora = $("recordatorioHora").value;
+ const repeticion = $("recordatorioRepeticion").value;
+
+ if (!titulo || !fecha || !hora) {
+  return alert("Completa el nombre, la fecha y la hora.");
+ }
+
+ const fechaElegida = new Date(fecha + "T" + hora);
+
+ if (isNaN(fechaElegida.getTime())) {
+  return alert("La fecha o la hora no son válidas.");
+ }
+
+ if (fechaElegida.getTime() <= Date.now()) {
+  return alert("Elige una fecha y hora futuras.");
+ }
+
+ recordatorios.push({
+  id: Date.now(),
+  titulo,
+  descripcion,
+  fecha,
+  hora,
+  repeticion,
+  completado: false,
+  ultimaNotificacion: ""
+ });
+
+ guardar("dp_recordatorios", recordatorios);
+
+ $("recordatorioTitulo").value = "";
+ $("recordatorioDescripcion").value = "";
+ $("recordatorioFecha").value = "";
+ $("recordatorioHora").value = "";
+
+ renderRecordatorios();
+
+ alert("¡Recordatorio guardado correctamente!");
+}
+
+function renderRecordatorios() {
+ const lista = $("listaRecordatorios");
+ if (!lista) return;
+
+ lista.innerHTML = "";
+
+ if (!recordatorios.length) {
+  lista.innerHTML = '<p class="muted">Todavía no tienes recordatorios.</p>';
+  return;
+ }
+
+ recordatorios.forEach(r => {
+  const elemento = document.createElement("div");
+  elemento.className = "panel";
+
+  elemento.innerHTML = `
+   <h3>${escapar(r.titulo)}</h3>
+   <p>${escapar(r.descripcion || "Sin descripción")}</p>
+   <p>📅 ${escapar(r.fecha)} | 🕒 ${escapar(r.hora)}</p>
+   <p>Repetición: ${escapar(r.repeticion)}</p>
+   <p>${r.completado ? "Completado" : "Pendiente"}</p>
+   ${!r.completado ? `<button class="btn secondary" onclick="completarRecordatorio(${r.id})">Completar</button>` : ""}
+   <button class="btn danger" onclick="eliminarRecordatorio(${r.id})">Eliminar</button>
+  `;
+
+  lista.appendChild(elemento);
+ });
+}
+
+function completarRecordatorio(id) {
+ const r = recordatorios.find(x => x.id === id);
+ if (!r) return;
+
+ r.completado = true;
+ guardar("dp_recordatorios", recordatorios);
+ renderRecordatorios();
+}
+
+function eliminarRecordatorio(id) {
+ if (!confirm("¿Eliminar este recordatorio?")) return;
+
+ recordatorios = recordatorios.filter(r => r.id !== id);
+ guardar("dp_recordatorios", recordatorios);
+ renderRecordatorios();
+}
+
+function avanzarRecordatorio(r) {
+ const fecha = new Date(r.fecha + "T" + r.hora);
+
+ if (r.repeticion === "diaria") {
+  fecha.setDate(fecha.getDate() + 1);
+ } else if (r.repeticion === "semanal") {
+  fecha.setDate(fecha.getDate() + 7);
+ } else if (r.repeticion === "mensual") {
+  fecha.setMonth(fecha.getMonth() + 1);
+ }
+
+ r.fecha = [
+  fecha.getFullYear(),
+  String(fecha.getMonth() + 1).padStart(2, "0"),
+  String(fecha.getDate()).padStart(2, "0")
+ ].join("-");
+
+}
+
+function revisarRecordatorios() {
+ const ahora = Date.now();
+ let cambios = false;
+
+ recordatorios.forEach(r => {
+  if (r.completado) return;
+
+  let fechaAviso = new Date(r.fecha + "T" + r.hora).getTime();
+
+  if (isNaN(fechaAviso) || fechaAviso > ahora) return;
+
+  if (r.repeticion === "ninguna") {
+   crearNotificacion(
+    "Recordatorio: " + r.titulo,
+    r.descripcion || "Tienes un recordatorio pendiente.",
+    "info"
+   );
+
+   r.completado = true;
+   cambios = true;
+   return;
+  }
+
+  crearNotificacion(
+   "Recordatorio: " + r.titulo,
+   r.descripcion || "Tu recordatorio programado ha llegado.",
+   "info"
+  );
+
+  do {
+   avanzarRecordatorio(r);
+   fechaAviso = new Date(r.fecha + "T" + r.hora).getTime();
+  } while (fechaAviso <= ahora && !isNaN(fechaAviso));
+
+  cambios = true;
+ });
+
+ if (cambios) {
+  guardar("dp_recordatorios", recordatorios);
+  renderRecordatorios();
+ }
+}
+
+// Revisar recordatorios mientras DeskPilot está abierto.
+renderRecordatorios();
+revisarRecordatorios();
+setInterval(revisarRecordatorios, 30000);
+
+</script>
+
+<script>
+// DeskPilot AI - autenticacion Supabase (clave publicable; nunca incluir claves secretas)
+const DP_SUPABASE_URL = "https://zbxhjtwxundxgwcforgb.supabase.co";
+const DP_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zzOf0i2GaKonJqCnEfwZhw_cda5vjRg";
+let dpSupabase = null;
+let dpSesionActual = null;
+
+function dpEstado(mensaje, error=false){
+ const el=document.getElementById("dpAuthStatus");
+ if(el){el.textContent=mensaje;el.style.color=error?"#b91c1c":"";}
+}
+function dpInitSupabase(){
+ if(!window.supabase || !window.supabase.createClient){dpEstado("No se pudo cargar la librería de Supabase. Comprueba tu conexión a internet.",true);return;}
+ dpSupabase=window.supabase.createClient(DP_SUPABASE_URL,DP_SUPABASE_PUBLISHABLE_KEY);
+ dpSupabase.auth.getSession().then(({data,error})=>{
+  if(error){dpEstado("No se pudo comprobar la sesión: "+error.message,true);return;}
+  dpSesionActual=data.session;
+  dpActualizarEstadoCuenta();
+ });
+ dpSupabase.auth.onAuthStateChange((_event,session)=>{
+  dpSesionActual=session;
+  dpActualizarEstadoCuenta();
+ });
+}
+function dpActualizarEstadoCuenta(){
+ const box=document.getElementById("dpBusinessBox");
+ const info=document.getElementById("dpBusinessInfo");
+ if(!dpSesionActual){
+  dpEstado("Sin sesión iniciada. Puedes crear una cuenta o iniciar sesión.");
+  if(box)box.style.display="none";
+  if(info)info.style.display="none";
+  return;
+ }
+ dpEstado("Sesión iniciada: "+(dpSesionActual.user.email||"usuario"));
+ if(box)box.style.display="block";
+ dpCargarNegocios();
+}
+async function dpRegistrar(){
+ if(!dpSupabase)return dpEstado("Supabase todavía está cargando. Recarga la página.",true);
+ const email=document.getElementById("dpAuthEmail").value.trim();
+ const password=document.getElementById("dpAuthPassword").value;
+ if(!email||password.length<6)return dpEstado("Escribe un correo válido y una contraseña de al menos 6 caracteres.",true);
+ dpEstado("Creando tu cuenta...");
+ const {data,error}=await dpSupabase.auth.signUp({email,password});
+ if(error)return dpEstado("No se pudo crear la cuenta: "+error.message,true);
+ if(data.session){dpSesionActual=data.session;dpActualizarEstadoCuenta();dpEstado("Cuenta creada. Ahora puedes crear tu negocio.");}
+ else dpEstado("Cuenta creada. Revisa tu correo y confirma la dirección; después vuelve aquí e inicia sesión.");
+}
+async function dpIniciarSesion(){
+ if(!dpSupabase)return dpEstado("Supabase todavía está cargando. Recarga la página.",true);
+ const email=document.getElementById("dpAuthEmail").value.trim();
+ const password=document.getElementById("dpAuthPassword").value;
+ if(!email||!password)return dpEstado("Escribe tu correo y contraseña.",true);
+ dpEstado("Iniciando sesión...");
+ const {data,error}=await dpSupabase.auth.signInWithPassword({email,password});
+ if(error)return dpEstado("No se pudo iniciar sesión: "+error.message,true);
+ dpSesionActual=data.session;dpActualizarEstadoCuenta();
+}
+async function dpCerrarSesion(){
+ if(!dpSupabase)return;
+ const {error}=await dpSupabase.auth.signOut();
+ if(error)return dpEstado("No se pudo cerrar sesión: "+error.message,true);
+ dpSesionActual=null;dpActualizarEstadoCuenta();
+}
+async function dpCargarNegocios(){
+ if(!dpSupabase||!dpSesionActual)return;
+ const {data:membershipRows,error}=await dpSupabase.from("memberships").select("business_id, role");
+ if(error){dpEstado("Sesión iniciada, pero no se pudieron consultar los negocios: "+error.message,true);return;}
+ const info=document.getElementById("dpBusinessInfo");
+ const box=document.getElementById("dpBusinessBox");
+ if(!membershipRows||membershipRows.length===0){
+  if(box)box.style.display="block";
+  if(info)info.style.display="none";
+  dpEstado("Sesión iniciada. Crea el primer negocio para esta cuenta.");
+  return;
+ }
+ const ids=membershipRows.map(x=>x.business_id);
+ const {data:businessRows,error:businessError}=await dpSupabase.from("businesses").select("id,name").in("id",ids);
+ if(businessError){dpEstado("No se pudieron cargar los datos del negocio: "+businessError.message,true);return;}
+ if(info){info.style.display="block";info.textContent="Negocio(s): "+(businessRows||[]).map(x=>x.name+" · Rol: "+(membershipRows.find(m=>m.business_id===x.id)?.role||"miembro")).join(" | ");}
+ if(box)box.style.display="none";
+ dpEstado("Cuenta conectada correctamente. Tus negocios se consultan según las políticas RLS.");
+}
+async function dpCrearNegocio(){
+ if(!dpSupabase||!dpSesionActual)return dpEstado("Primero inicia sesión.",true);
+ const name=document.getElementById("dpBusinessName").value.trim();
+ if(!name)return dpEstado("Escribe el nombre del negocio.",true);
+ dpEstado("Creando el negocio...");
+ const {data,error}=await dpSupabase.rpc("create_business",{p_name:name});
+ if(error){dpEstado("No se pudo crear el negocio. Puede faltar la función SQL create_business. Detalle: "+error.message,true);return;}
+ document.getElementById("dpBusinessName").value="";
+ dpEstado("Negocio creado correctamente.");
+ await dpCargarNegocios();
+}
+window.addEventListener("load",dpInitSupabase);
+</script>
+
+</body>
+</html>
